@@ -1,0 +1,166 @@
+# Product Requirements Document: M.I.A. (Mom's Interactive Assistant)
+
+**Version:** 0.3 (MVP — RAG removed, Next.js full-stack, Shopify popup embed)
+**Status:** Draft
+**Owner:** Mom's Home
+
+---
+
+## 1. Overview
+
+M.I.A. is an AI-powered consulting avatar that gives parents quick, friendly guidance on parenting topics (General Parenting, Sleep, Nutrition, and open-ended queries). For this phase, the product is being simplified to ship faster: **no custom Retrieval-Augmented Generation (RAG) pipeline or vector database**. Instead, trust and accuracy are enforced through a strict system prompt, category-based context, and a scoped web search fallback restricted to trusted medical/parenting domains. The entire application — frontend and backend — is a **single Next.js app**, deployed independently on Vercel and surfaced on the Shopify storefront as a **floating popup chat widget** (embedded via iframe), rather than as a full page the user is redirected to.
+
+## 2. Goals
+
+- Give parents a fast, warm, trustworthy first point of contact for common parenting questions — accessible from anywhere on the Shopify store, not just a dedicated page.
+- Avoid unsafe or fabricated medical advice through prompt-level guardrails and domain-restricted fallback, without the overhead of building/maintaining a vector knowledge base.
+- Ship an MVP quickly using a single Next.js codebase (no separate backend service), deployed independently of the Shopify theme.
+- Integrate into Shopify with minimal theme changes — a small script/markup snippet in `theme.liquid`, no custom Shopify App required for MVP.
+- Keep the experience frictionless: no login required to chat, no stored chat history.
+
+## 3. Non-Goals (for this phase)
+
+- No custom vector database / embeddings pipeline (Supabase pgvector, text-embedding-3-small, etc.) — **removed**.
+- No curated, version-controlled internal knowledge base ingestion.
+- No persistent chat history or user accounts.
+- No native mobile app.
+- No custom Shopify App / App Embed Block for MVP — integration is a lightweight `theme.liquid` snippet loading an iframe. (A full Shopify App is a possible later phase — see Section 10.)
+- No Shopify product/order/cart data access for MVP — M.I.A. answers parenting questions only; it does not recommend specific products, check inventory, or look up order status yet.
+
+## 4. Target Users
+
+- Parents (primarily mothers) browsing Mom's Home who have quick questions about baby/child sleep, nutrition, or general parenting and want an immediate, conversational answer instead of searching articles.
+
+## 5. User Experience / User Journey
+
+1. **Entry Point** — A floating MIA bubble sits fixed bottom-right on every page of the Shopify store (site-wide, not limited to one nav link). User clicks the bubble.
+2. **Popup Opens** — A chat panel (≈380×560px on desktop, responsive on mobile) slides open in place, loading the MIA interface inside an iframe. No page redirect or navigation away from the product/shopping context. Avatar shown in idle state with a warm greeting ("Hi! I am Mia. How can I help you today?").
+3. **Category Selection** — User picks one of: General Parenting, Sleep, Nutrition, Something Else.
+4. **Chat Interface** — Category bubbles animate/morph into a text input field with a voice microphone option.
+5. **Conversation** — Avatar cycles through Idle → Thinking → Speaking states. The assistant can ask clarifying follow-up questions before answering.
+6. **Session End** — A lightweight 👍/👎 feedback prompt appears. User can close the popup (click bubble again) and resume shopping; no chat history or PII is stored after the session ends.
+
+### Avatar States
+- **Idle** — default resting state, greeting shown.
+- **Thinking** — animated loading indicator while a response is generated.
+- **Speaking** — response streams in, with optional voice/sound-wave animation.
+
+## 6. Functional Requirements
+
+### 6.1 Conversational Assistant
+- User submits a question via text or voice (Web Speech API).
+- The selected category (General Parenting / Sleep / Nutrition / Something Else) is passed as context to steer the system prompt.
+- The assistant may ask one clarifying question if the query is ambiguous before answering.
+- Responses stream to the UI token-by-token to match the "Speaking" avatar state.
+
+### 6.2 Guardrails (replacing RAG)
+Since there is no internal knowledge base for this phase, trust/safety is enforced entirely at the prompt and routing level:
+- **System Prompt Guardrails** — A strict system prompt defines M.I.A.'s scope (general, non-diagnostic parenting guidance), tone, and explicit instructions to:
+  - Decline to answer outside parenting/childcare topics.
+  - Avoid diagnosing medical conditions or prescribing dosages/treatments.
+  - Recommend consulting a pediatrician/doctor for medical, safety-critical, or emergency-sounding questions.
+- **Scoped Web Search Fallback** — For "Something Else" or when the model's confidence is low, allow web search restricted to a whitelist of trusted domains (e.g., WHO, CDC, AAP, Mayo Clinic). Results outside the whitelist are not used.
+- **Low-confidence flagging** — If the assistant is unsure or the query falls outside its scope, it says so explicitly rather than guessing, and suggests professional consultation.
+- **Content moderation** — Basic input/output moderation to block harmful, unsafe, or out-of-scope content.
+
+> Note: This replaces the previously planned closed vector knowledge base + embedding/retrieval/reranking pipeline. That approach can be reintroduced in a later phase once the MVP validates demand.
+
+### 6.3 Privacy
+- Ephemeral sessions only — no PII collected, no full conversation transcripts stored server-side.
+- Feedback (👍/👎) may be logged in aggregate/anonymized form to improve prompts over time.
+
+## 7. Technical Architecture (Next.js Full-Stack + Shopify Popup Embed)
+
+Everything — UI, API orchestration, and LLM calls — lives in **one Next.js application**, deployed independently of the Shopify store. Shopify does not host any MIA code; it only loads MIA's UI inside an iframe via a small snippet in the theme.
+
+| Layer | Technology |
+|---|---|
+| MIA Frontend | Next.js (App Router) + Tailwind CSS + Framer Motion (avatar/UI animations) |
+| MIA Embed Route | A dedicated, chrome-less Next.js route (e.g. `/mia-embed`) — renders only the avatar + chat UI, no site header/footer — this is what the Shopify iframe loads |
+| Voice input | Web Speech API |
+| Backend / Orchestration | Next.js Route Handlers (API routes) — no separate Node/FastAPI backend |
+| LLM | OpenAI GPT-4o (or equivalent), called server-side from the Next.js API route |
+| Trusted-domain fallback search | Server-side web search call scoped to a domain whitelist, invoked from the same API route |
+| Session state | In-memory / client-side only for the duration of the session — no database required for MVP |
+| MIA Hosting | Vercel (or equivalent Next.js-compatible host), e.g. `https://mia-yourname.vercel.app` |
+| Shopify Integration | Theme code snippet in `layout/theme.liquid` (floating bubble + iframe panel) — no Shopify App required for MVP |
+
+### Shopify Integration Architecture
+```
+Shopify Store (theme.liquid)
+        │
+        ├── Product Pages / Cart / Checkout   ← untouched, Shopify-native
+        │
+        └── MIA Bubble (fixed position, all pages)
+                   │  (click to open/close)
+                   ▼
+            MIA Popup Panel (iframe)
+                   │
+                   ▼
+        https://mia-yourname.vercel.app/mia-embed
+                   │
+                   ▼
+        Next.js API Route (/api/mia/chat)
+                   │
+                   ▼
+              OpenAI LLM + scoped trusted-domain web search
+```
+
+- Shopify remains fully responsible for products, cart, checkout, and customer accounts — MIA does not touch any of this in the MVP.
+- The iframe communicates its content height back to the parent Shopify page via `window.postMessage`, so the popup panel can resize instead of showing internal scrollbars.
+- The popup bubble and panel are injected once, site-wide, via a snippet placed just before `</body>` in `layout/theme.liquid` — no per-page or per-template changes needed.
+
+### Simplified Request Flow
+1. User clicks the MIA bubble on the Shopify storefront → popup panel opens, loading `/mia-embed` in an iframe.
+2. Client (inside the iframe) sends `{ category, message, conversationHistory }` to the Next.js API route (e.g. `/api/mia/chat`).
+3. API route assembles the system prompt (category-specific instructions + guardrails).
+4. API route calls the LLM with streaming enabled.
+5. If category = "Something Else" or the model flags low confidence, the API route performs a scoped web search (trusted domains only) and includes those results as additional context before/along with the LLM call.
+6. Response streams back to the client and renders in the "Speaking" avatar state, inside the popup.
+7. No data is persisted after the response completes, aside from optional anonymized feedback. Closing the popup or navigating away ends the session.
+
+## 8. Success Metrics
+
+- **Safety:** Zero critical failures (unsafe/medical-diagnostic responses) in adversarial/red-team testing.
+- **Usability:** Usability testing score ≥ 4.5 / 5.
+- **Relevance:** Positive feedback (👍) rate above an agreed baseline (e.g., ≥ 80%) during pilot.
+- **Reliability:** Response streaming starts within an acceptable latency target (e.g., < 2s to first token).
+- **Integration:** MIA bubble loads and opens on all key storefront page types (home, collection, product, cart) with no visible layout shift or console errors, on both desktop and mobile.
+
+## 9. Implementation Roadmap (Revised)
+
+**Phase 1 — Core Chat MVP (Next.js)**
+- Build Next.js app shell, avatar states (Idle/Thinking/Speaking), category selection UI.
+- Build the chrome-less `/mia-embed` route (no header/footer) intended for iframe embedding.
+- Implement `/api/mia/chat` route with system prompt guardrails and streaming.
+- Success metric: end-to-end conversation works for all 4 categories, and `/mia-embed` renders correctly standalone in a browser.
+
+**Phase 2 — Guardrails & Trusted Fallback**
+- Add scoped web search fallback restricted to trusted domains for "Something Else" / low-confidence cases.
+- Add basic content moderation on input/output.
+- Success metric: zero unsafe responses across a defined red-team test set.
+
+**Phase 3 — Polish: UI/UX & Voice**
+- Framer Motion animations, voice input via Web Speech API, feedback prompt.
+- Add `postMessage`-based height reporting from `/mia-embed` for iframe resizing.
+- Success metric: usability testing score ≥ 4.5/5.
+
+**Phase 4 — Deploy & Shopify Popup Integration**
+- Deploy the Next.js app to Vercel (public URL for `/mia-embed`).
+- Add the floating bubble + iframe popup snippet to `layout/theme.liquid` (bottom-right, fixed position, site-wide).
+- Style the bubble/panel to match Mom's Home brand (colors, sizing, mobile responsiveness).
+- Success metric: bubble and popup work correctly across desktop and mobile on the live Shopify theme, with no layout conflicts.
+
+**Phase 5 — Testing, Security & Launch**
+- Red-teaming, security review (including iframe/CORS configuration between Shopify domain and Vercel domain), staging validation.
+- Production launch of the popup on the live storefront.
+- Success metric: zero critical failures in adversarial testing.
+
+## 10. Future Considerations (Post-MVP)
+
+- Reintroduce a curated knowledge base (RAG) once there's a defined content library to ground responses in, to improve accuracy and reduce reliance on general LLM knowledge.
+- Upgrade from a `theme.liquid` snippet to a proper **Shopify App Embed Block** for a more native, merchant-configurable installation (toggle on/off, positioning, no manual code edits).
+- Connect MIA to Shopify Storefront/Admin APIs (products, cart, orders) so it can double as a shopping assistant — e.g. product recommendations, "add to cart," order status lookup.
+- Personalization for logged-in Shopify customers (name, order history, wishlist) via a JWT handoff from Shopify to the Next.js backend.
+- Analytics on category popularity and common unanswered questions to prioritize future content curation.
+- Multi-language support.
