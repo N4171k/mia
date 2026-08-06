@@ -61,24 +61,9 @@
     { id: "something-else", label: "Something Else", emoji: "🌼", description: "Anything else" }
   ];
 
-  var FACE_SVG =
-    '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#FFF7F2"/><path d="M50 20c-13 0-23 9-23 21 0 8 4.7 15 11.8 18.4L36 69l11.5-7.3c.8.1 1.6.2 2.5.2 13 0 23-9 23-21S63 20 50 20z" fill="#E86A7E"/><circle cx="41" cy="44" r="4.5" fill="#FFF7F2"/><circle cx="59" cy="44" r="4.5" fill="#FFF7F2"/><path d="M42 55q8 7 16 0" stroke="#FFF7F2" stroke-width="4" stroke-linecap="round"/></svg>';
-
-  var AVATAR_SVG =
-    '<svg viewBox="0 0 100 100" class="mia-avatar-face" aria-hidden="true">' +
-    '<defs><linearGradient id="mia-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFC9B6"/><stop offset="100%" stop-color="#F59B8A"/></linearGradient></defs>' +
-    '<ellipse cx="50" cy="86" rx="26" ry="7" fill="#E86A7E" opacity="0.18"/>' +
-    '<path d="M50 8 C30 8 16 22 16 42 C16 60 24 72 38 80 L50 88 L62 80 C76 72 84 60 84 42 C84 22 70 8 50 8 Z" fill="url(#mia-skin)"/>' +
-    '<path d="M50 12 C38 12 30 16 25 24 C35 20 45 18 50 18 C55 18 65 20 75 24 C70 16 62 12 50 12 Z" fill="#8C5A45"/>' +
-    '<ellipse cx="50" cy="30" rx="16" ry="5" fill="#8C5A45" opacity="0.9"/>' +
-    '<circle cx="26" cy="62" r="7" fill="#F58F7C" opacity="0.55"/>' +
-    '<circle cx="74" cy="62" r="7" fill="#F58F7C" opacity="0.55"/>' +
-    '<ellipse class="mia-eye" cx="38" cy="52" rx="7" ry="8.5" fill="#4A2E2E"/>' +
-    '<ellipse class="mia-eye" cx="62" cy="52" rx="7" ry="8.5" fill="#4A2E2E"/>' +
-    '<circle cx="38" cy="52" r="2.6" fill="#FFF7F2"/><circle cx="62" cy="52" r="2.6" fill="#FFF7F2"/>' +
-    '<path class="mia-mouth mia-mouth-idle" d="M40 70 Q50 78 60 70" stroke="#4A2E2E" stroke-width="3.5" stroke-linecap="round" fill="none"/>' +
-    '<ellipse class="mia-mouth mia-mouth-speaking" cx="50" cy="72" rx="8" ry="5" fill="#4A2E2E" visibility="hidden"/>' +
-    "</svg>";
+  var AVATAR_SRC = HOST + "/avatar.png";
+  var FACE_IMG = '<img class="mia-bubble-face" src="' + AVATAR_SRC + '" alt="">';
+  var AVATAR_IMG = '<img class="mia-avatar-img" src="' + AVATAR_SRC + '" alt="">';
 
   var ARROW_SVG =
     '<svg class="mia-label-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -93,7 +78,7 @@
     ".mia-bubble{position:relative;width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F1788B,#D15268);box-shadow:0 12px 32px rgba(232,106,126,.45),0 2px 8px rgba(74,46,46,.14);transition:transform .2s ease,box-shadow .2s ease}",
     ".mia-bubble:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 40px rgba(232,106,126,.55),0 4px 10px rgba(74,46,46,.16)}",
     ".mia-bubble:active{transform:scale(.96)}",
-    ".mia-bubble svg{width:32px;height:32px}",
+    ".mia-bubble .mia-bubble-face{width:38px;height:38px;object-fit:contain;display:block}",
     ".mia-bubble .mia-ping{position:absolute;inset:-2px;border-radius:50%;border:2px solid #E86A7E;animation:miaPing 2.8s ease-out infinite;pointer-events:none}",
     "@keyframes miaPing{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.45);opacity:0}}",
 
@@ -105,17 +90,9 @@
     /* ---------- Header ---------- */
     ".mia-header{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:16px 16px 14px;background:linear-gradient(135deg,#E86A7E 0%,#EE7D90 45%,#F29BA7 100%);box-shadow:0 10px 28px rgba(216,82,104,.28)}",
     ".mia-avatar{position:relative;width:46px;height:46px;flex-shrink:0}",
-    ".mia-avatar-face{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 4px 10px rgba(74,46,46,.18))}",
-    ".mia-header .mia-avatar.mia-idle .mia-avatar-face{animation:miaFloat 3.2s ease-in-out infinite}",
+    ".mia-avatar-img{width:46px;height:46px;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(74,46,46,.18))}",
+    ".mia-header .mia-avatar.mia-idle .mia-avatar-img{animation:miaFloat 3.2s ease-in-out infinite}",
     "@keyframes miaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}",
-    ".mia-avatar.mia-idle .mia-eye{animation:miaBlink 4.2s infinite}",
-    "@keyframes miaBlink{0%,88%,100%{transform:scaleY(1)}92%{transform:scaleY(.08)}}",
-    ".mia-avatar.mia-speaking .mia-mouth-idle{visibility:hidden}",
-    ".mia-avatar.mia-speaking .mia-mouth-speaking{visibility:visible;animation:miaTalk .35s ease-in-out infinite}",
-    "@keyframes miaTalk{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.9)}}",
-    ".mia-avatar.mia-thinking .mia-mouth-idle{visibility:hidden}",
-    ".mia-avatar.mia-thinking .mia-mouth-speaking{visibility:visible;animation:miaPonder 1.4s ease-in-out infinite}",
-    "@keyframes miaPonder{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.25)}}",
     ".mia-dot{position:absolute;bottom:-1px;right:-1px;width:13px;height:13px;border-radius:50%;background:#4ADE80;border:2.5px solid #fff;box-shadow:0 0 10px rgba(74,222,128,.6)}",
     ".mia-head-text{min-width:0;flex:1}",
     ".mia-title-row{display:flex;align-items:center;gap:8px}",
@@ -141,7 +118,7 @@
     ".mia-bubble-msg{max-width:82%;padding:11px 15px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;border-radius:20px}",
     ".mia-user .mia-bubble-msg{background:linear-gradient(135deg,#F1788B,#E05A70);color:#fff;border-bottom-right-radius:6px;box-shadow:0 8px 20px rgba(232,106,126,.32)}",
     ".mia-ai .mia-bubble-msg{background:#fff;color:#4A2E2E;border:1px solid #F3DFD6;border-bottom-left-radius:6px;box-shadow:0 4px 16px rgba(74,46,46,.07)}",
-    ".mia-ai .mia-avatar{width:28px;height:28px}.mia-ai .mia-avatar-face{width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(74,46,46,.14))}",
+    ".mia-ai .mia-avatar{width:28px;height:28px}.mia-ai .mia-avatar-img{width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(74,46,46,.14))}",
     ".mia-caret{display:inline-block;width:2px;height:14px;margin-left:1px;vertical-align:-2px;background:#E86A7E;animation:miaCaret .8s ease-in-out infinite}",
     "@keyframes miaCaret{0%,100%{opacity:1}50%{opacity:.2}}",
 
@@ -224,14 +201,14 @@
     type: "button",
     "aria-label": CONFIG.bubbleLabel || "Chat with Mia",
     "aria-expanded": "false",
-  }, '<span class="mia-ping"></span>' + FACE_SVG);
+  }, '<span class="mia-ping"></span>' + FACE_IMG);
 
   var panel = el(
     "div",
     { class: "mia-panel", role: "dialog", "aria-label": "M.I.A. chat", "data-mode": "idle" },
     [
       '<div class="mia-header">',
-      '<div class="mia-avatar mia-idle" data-state="idle">' + AVATAR_SVG +
+      '<div class="mia-avatar mia-idle" data-state="idle">' + AVATAR_IMG +
         '<span class="mia-dot"></span>' +
         '<div class="mia-think-dots" hidden><span></span><span></span><span></span></div>' +
         '<div class="mia-waves" hidden><i></i><i></i><i></i><i></i></div>' +
@@ -329,7 +306,7 @@
           escapeHtml(msg.content) + "</div></div>";
       } else {
         out += '<div class="mia-row mia-ai"><div class="mia-avatar mia-idle">' +
-          AVATAR_SVG + "</div><div class=\"mia-bubble-msg\">" +
+          AVATAR_IMG + "</div><div class=\"mia-bubble-msg\">" +
           escapeHtml(msg.content) + (state.streaming && i === msgs.length - 1 ? '<span class="mia-caret"></span>' : "") +
           "</div></div>";
         if (i === lastAI && lastUser !== -1 && !state.streaming && !state.busy) {
