@@ -62,8 +62,10 @@ export default function Home() {
         M.I.A. gives general parenting guidance and never replaces professional
         medical advice.
         <br />
-        Embed route: <code className="font-mono">/mia-embed</code> · Shopify
-        snippet: <code className="font-mono">shopify/mia-popup.liquid</code>
+        Embed route: <code className="font-mono">/mia-embed</code> · Widget:{" "}
+        <code className="font-mono">/widget.js</code> · Shopify: one{" "}
+        <code className="font-mono">&lt;script&gt;</code> tag before{" "}
+        <code className="font-mono">&lt;/body&gt;</code>
       </footer>
     </div>
   );

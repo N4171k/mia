@@ -1,84 +1,21 @@
 {% comment %}
-  M.I.A. — Mom's Interactive Assistant (popup embed, MVP)
-  Paste this snippet just before </body> in layout/theme.liquid.
-  It is injected once and works site-wide (home, collection, product, cart, ...).
-  Replace the HOST below with your deployed Next.js URL.
-  No Shopify App required for this phase.
+  M.I.A. — Mom's Interactive Assistant (embeddable widget)
+  INSTALL: paste this one line just before </body> in layout/theme.liquid.
+  It injects the floating bubble + slide-in chat popup on every page
+  (home, collection, product, cart, ...). No Shopify App required.
+  The widget runs in its own Shadow DOM — it cannot conflict with the theme.
 {% endcomment %}
 
-<script>
-(function () {
-  "use strict";
+<script src="https://mia-test.naitiktiwari.in/widget.js" defer></script>
 
-  var HOST = "https://mia-yourname.vercel.app"; // <-- replace with your deployed M.I.A. URL
-  var EMBED_PATH = HOST + "/mia-embed";
+{% comment %}
+  Optional config — set before the widget script to customize:
 
-  var COLORS = { bubble: "#E86A7E", bubbleHover: "#D15268", cream: "#FFF9F4" };
-
-  if (window.__MIA_LOADED__) return;
-  window.__MIA_LOADED__ = true;
-
-  var style = document.createElement("style");
-  style.textContent =
-    "#mia-widget{position:fixed;bottom:24px;right:24px;z-index:2147483000;font-family:system-ui,-apple-system,sans-serif}" +
-    "#mia-bubble{width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:" +
-    COLORS.bubble + ";box-shadow:0 10px 28px rgba(232,106,126,.45);transition:transform .2s ease,background .2s ease}" +
-    "#mia-bubble:hover{transform:translateY(-3px);background:" + COLORS.bubbleHover + "}" +
-    "#mia-bubble svg{width:34px;height:34px}" +
-    "#mia-panel{position:fixed;bottom:24px;right:24px;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100dvh - 110px);background:" +
-    COLORS.cream + ";border-radius:28px;overflow:hidden;box-shadow:0 24px 70px rgba(74,46,46,.25);border:1px solid #F0D9CE;transform-origin:bottom right;opacity:0;transform:scale(.85) translateY(12px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}" +
-    "#mia-panel.open{opacity:1;transform:none;pointer-events:auto}" +
-    "#mia-frame{width:100%;height:100%;border:none;display:block;background:" + COLORS.cream + "}" +
-    "#mia-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(74,46,46,.08);color:#4A2E2E;font-size:15px;line-height:1;cursor:pointer;z-index:2}" +
-    "#mia-close:hover{background:rgba(74,46,46,.16)}" +
-    "@media (max-width:480px){#mia-widget,#mia-panel{bottom:0;right:0}#mia-panel{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:none}#mia-bubble{margin-bottom:18px;margin-right:18px}}";
-
-  var bubbleSvg =
-    '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#FFF7F2"/><path d="M50 20c-13 0-23 9-23 21 0 8 4.7 15 11.8 18.4L36 69l11.5-7.3c.8.1 1.6.2 2.5.2 13 0 23-9 23-21S63 20 50 20z" fill="#E86A7E"/><circle cx="41" cy="44" r="4.5" fill="#FFF7F2"/><circle cx="59" cy="44" r="4.5" fill="#FFF7F2"/><path d="M42 55q8 7 16 0" stroke="#FFF7F2" stroke-width="4" stroke-linecap="round"/></svg>';
-
-  document.head.appendChild(style);
-
-  var widget = document.createElement("div");
-  widget.id = "mia-widget";
-  widget.innerHTML =
-    '<div id="mia-panel" role="dialog" aria-label="Chat with Mia">' +
-    '<button id="mia-close" aria-label="Close Mia chat">&#10005;</button>' +
-    '<iframe id="mia-frame" src="' + EMBED_PATH + '" title="M.I.A. chat" allow="microphone" loading="lazy"></iframe>' +
-    "</div>" +
-    '<button id="mia-bubble" aria-label="Open Mia chat" aria-expanded="false">' + bubbleSvg + "</button>";
-  document.body.appendChild(widget);
-
-  var panel = document.getElementById("mia-panel");
-  var bubble = document.getElementById("mia-bubble");
-  var frame = document.getElementById("mia-frame");
-  var close = document.getElementById("mia-close");
-  var open = false;
-
-  function setOpen(next) {
-    open = next;
-    panel.classList.toggle("open", open);
-    bubble.setAttribute("aria-expanded", String(open));
-    if (!open) frame.style.pointerEvents = "none";
-  }
-
-  bubble.addEventListener("click", function () {
-    setOpen(!open);
-  });
-
-  close.addEventListener("click", function () {
-    setOpen(false);
-  });
-
-  window.addEventListener("message", function (event) {
-    if (!event.data || typeof event.data !== "object") return;
-    if (event.source !== frame.contentWindow) return;
-    if (event.data.type === "mia-resize") {
-      var h = Number(event.data.height);
-      if (Number.isFinite(h) && h > 0) {
-        frame.style.height = h + "px";
-        panel.style.height = h + "px";
-      }
-    }
-  });
-})();
-</script>
+  <script>
+    window.MIA_CONFIG = {
+      host: "https://mia-test.naitiktiwari.in",  // API host (auto-detected from script src)
+      position: "right",                         // "right" | "left"
+      greeting: "Hi! I am Mia. How can I help you today?"
+    };
+  </script>
+{% endcomment %}

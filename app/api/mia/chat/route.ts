@@ -1,4 +1,5 @@
 import { getCategory, isTrustedSearchCategory } from "@/lib/categories";
+import { corsPreflight, withCors } from "@/lib/cors";
 import { moderateInput, moderateOutput, MODERATION_REFUSAL } from "@/lib/moderation";
 import { buildSystemPrompt } from "@/lib/prompts";
 import { scopedWebSearch } from "@/lib/web-search";
@@ -20,26 +21,36 @@ function isLowConfidenceQuery(message: string): boolean {
   return words.length < 4;
 }
 
+export async function OPTIONS() {
+  return corsPreflight();
+}
+
 export async function POST(req: Request) {
   let body: ChatRequest;
   try {
     body = (await req.json()) as ChatRequest;
   } catch {
-    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+    return withCors(
+      Response.json({ error: "Invalid JSON body." }, { status: 400 })
+    );
   }
 
   const category = getCategory(body.category);
   const message = (body.message ?? "").trim().slice(0, 2000);
 
   if (!message) {
-    return Response.json({ error: "Message is required." }, { status: 400 });
+    return withCors(
+      Response.json({ error: "Message is required." }, { status: 400 })
+    );
   }
 
   const moderation = await moderateInput(message);
   if (moderation.flagged) {
-    return Response.json(
-      { refusal: MODERATION_REFUSAL, flagged: true },
-      { status: 200 }
+    return withCors(
+      Response.json(
+        { refusal: MODERATION_REFUSAL, flagged: true },
+        { status: 200 }
+      )
     );
   }
 
@@ -58,12 +69,14 @@ export async function POST(req: Request) {
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
-    return Response.json(
-      {
-        refusal:
-          "M.I.A.'s brain isn't connected yet — the OPENAI_API_KEY environment variable is missing. Add it and try again.",
-      },
-      { status: 503 }
+    return withCors(
+      Response.json(
+        {
+          refusal:
+            "M.I.A.'s brain isn't connected yet — the OPENAI_API_KEY environment variable is missing. Add it and try again.",
+        },
+        { status: 503 }
+      )
     );
   }
 
@@ -108,11 +121,13 @@ export async function POST(req: Request) {
     },
   });
 
-  return new Response(readable, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return withCors(
+    new Response(readable, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Content-Type-Options": "nosniff",
+      },
+    })
+  );
 }
