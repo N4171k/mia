@@ -20,6 +20,10 @@
  * Runtime API:
  *   window.MIA.open() / close() / toggle() / destroy()
  *
+ * "Talk"/"Guidance" nav entry: put data-mia-open on any link/button and
+ * it will open the widget (e.g. <a href="#" data-mia-open>Talk</a>).
+ * Set CONFIG.autoOpen = true to open automatically on page load.
+ *
  * No dependencies. Runs in a Shadow DOM so it can never collide with
  * the host site's CSS. Reuses the M.I.A. backend API (/api/mia/chat,
  * /api/mia/feedback). No chat history or PII is stored.
@@ -82,6 +86,7 @@
   var STYLE = [
     ":host{all:initial}",
     "*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
+    "[hidden]{display:none!important}",
     ".mia-wrap{position:fixed;bottom:24px;" + (POSITION === "left" ? "left:24px" : "right:24px") + ";z-index:2147483000}",
 
     /* ---------- Bubble (FAB) ---------- */
@@ -101,7 +106,7 @@
     ".mia-header{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:16px 16px 14px;background:linear-gradient(135deg,#E86A7E 0%,#EE7D90 45%,#F29BA7 100%);box-shadow:0 10px 28px rgba(216,82,104,.28)}",
     ".mia-avatar{position:relative;width:46px;height:46px;flex-shrink:0}",
     ".mia-avatar-face{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 4px 10px rgba(74,46,46,.18))}",
-    ".mia-avatar.mia-idle .mia-avatar-face{animation:miaFloat 3.2s ease-in-out infinite}",
+    ".mia-header .mia-avatar.mia-idle .mia-avatar-face{animation:miaFloat 3.2s ease-in-out infinite}",
     "@keyframes miaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}",
     ".mia-avatar.mia-idle .mia-eye{animation:miaBlink 4.2s infinite}",
     "@keyframes miaBlink{0%,88%,100%{transform:scaleY(1)}92%{transform:scaleY(.08)}}",
@@ -130,6 +135,7 @@
     ".mia-body{position:relative;z-index:1;flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#F0D9CE transparent}",
     ".mia-body::-webkit-scrollbar{width:6px}.mia-body::-webkit-scrollbar-thumb{background:#F0D9CE;border-radius:99px}",
     ".mia-row{display:flex;align-items:flex-end;gap:8px;animation:miaIn .3s cubic-bezier(.22,1,.36,1) both}",
+    ".mia-panel[data-mode=\"speaking\"] .mia-row{animation:none}",
     "@keyframes miaIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}",
     ".mia-row.mia-user{flex-direction:row-reverse}",
     ".mia-bubble-msg{max-width:82%;padding:11px 15px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;border-radius:20px}",
@@ -173,10 +179,16 @@
 
     /* ---------- Composer ---------- */
     ".mia-composer{position:relative;z-index:1;display:flex;align-items:flex-end;gap:8px;padding:10px 14px 4px;background:linear-gradient(180deg,rgba(255,249,244,0),#FFF9F4 45%)}",
-    ".mia-input-wrap{flex:1;display:flex;align-items:flex-end;background:rgba(255,255,255,.95);border:1px solid #F0D9CE;border-radius:22px;padding:4px;box-shadow:0 10px 30px rgba(74,46,46,.1);transition:border-color .15s ease,box-shadow .15s ease}",
+    ".mia-composer.mia-hidden{display:none}",
+    ".mia-input-wrap{flex:1;display:flex;flex-direction:column;background:rgba(255,255,255,.95);border:1px solid #F0D9CE;border-radius:22px;padding:4px;box-shadow:0 10px 30px rgba(74,46,46,.1);transition:border-color .15s ease,box-shadow .15s ease}",
     ".mia-input-wrap:focus-within{border-color:rgba(232,106,126,.6);box-shadow:0 10px 30px rgba(232,106,126,.16),0 0 0 3px rgba(232,106,126,.14)}",
     ".mia-input{flex:1;max-height:120px;min-height:38px;resize:none;border:none;background:transparent;padding:8px 12px;font-size:14px;color:#4A2E2E;outline:none;font-family:inherit}",
     ".mia-input::placeholder{color:#B99B8F}",
+    ".mia-ctx-row{display:flex;align-items:center;gap:6px;padding:6px 8px 0}",
+    ".mia-ctx-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 11px;border-radius:99px;background:#FFF0EA;border:1px solid rgba(232,106,126,.35);font-size:12px;font-weight:600;color:#4A2E2E;animation:miaChipIn .3s cubic-bezier(.22,1,.36,1) both}",
+    ".mia-ctx-clear{width:16px;height:16px;border:none;border-radius:50%;background:rgba(232,106,126,.18);color:#C75A6B;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s ease}",
+    ".mia-ctx-clear:hover{background:rgba(232,106,126,.35)}",
+    "@keyframes miaChipIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}",
     ".mia-btn{width:38px;height:38px;flex-shrink:0;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s ease,transform .15s ease,opacity .15s ease}",
     ".mia-btn:disabled{cursor:not-allowed;opacity:.4}",
     ".mia-mic{background:#FFF0EA;color:#C75A6B}.mia-mic:hover{background:#FFE3D8}.mia-mic.mia-on{background:#E86A7E;color:#fff}",
@@ -185,7 +197,7 @@
     ".mia-send:active:not(:disabled){transform:scale(.94)}",
     ".mia-note{position:relative;z-index:1;font-size:10px;color:#B99B8F;text-align:center;padding:6px 16px 10px}",
 
-    "@media (max-width:480px){.mia-wrap{bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + "}.mia-bubble{margin-bottom:20px;margin-right:20px}.mia-panel{position:fixed;bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:none;transform-origin:bottom}.mia-composer{border-top:1px solid rgba(240,217,206,.6)}}",
+    "@media (max-width:480px){.mia-wrap{bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + "}.mia-bubble{margin-bottom:20px;margin-right:20px}.mia-panel{position:fixed;bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:none;transform-origin:bottom}.mia-panel.mia-open ~ .mia-bubble{display:none}.mia-composer{border-top:1px solid rgba(240,217,206,.6)}}",
     "@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}"
   ].join("");
 
@@ -229,7 +241,9 @@
       "</div>",
       '<div class="mia-body"></div>',
       '<div class="mia-composer">',
-      '<div class="mia-input-wrap"><textarea class="mia-input" rows="1" placeholder="Ask Mia anything about parenting..."></textarea></div>',
+      '<div class="mia-input-wrap">',
+      '<div class="mia-ctx-row" hidden><div class="mia-ctx-chip" data-ctx-chip></div></div>',
+      '<textarea class="mia-input" rows="1" placeholder="Ask Mia anything about parenting..."></textarea></div>',
       '<button class="mia-btn mia-mic" type="button" aria-label="Voice input" title="Voice input"></button>',
       '<button class="mia-btn mia-send" type="button" aria-label="Send message" disabled></button>',
       "</div>",
@@ -240,12 +254,15 @@
   wrap.appendChild(panel);
   wrap.appendChild(bubble);
   shadow.appendChild(wrap);
-  document.body.appendChild(root);
+  (document.body || document.documentElement).appendChild(root);
 
   var bodyEl = panel.querySelector(".mia-body");
+  var composerEl = panel.querySelector(".mia-composer");
   var inputEl = panel.querySelector(".mia-input");
   var micEl = panel.querySelector(".mia-mic");
   var sendEl = panel.querySelector(".mia-send");
+  var ctxRowEl = panel.querySelector(".mia-ctx-row");
+  var ctxChipEl = panel.querySelector("[data-ctx-chip]");
   var avatarEl = panel.querySelector(".mia-avatar");
   var statusTextEl = panel.querySelector("[data-status-text]");
   var closeEl = panel.querySelector(".mia-close");
@@ -299,11 +316,11 @@
   function renderMessages() {
     var msgs = state.messages;
     var lastAI = null;
+    var lastUser = -1;
     for (var i = msgs.length - 1; i >= 0; i--) {
-      if (msgs[i].role === "assistant") {
-        lastAI = i;
-        break;
-      }
+      if (lastUser === -1 && msgs[i].role === "user") lastUser = i;
+      if (lastAI === null && msgs[i].role === "assistant") lastAI = i;
+      if (lastAI !== null && lastUser !== -1) break;
     }
     var out = "";
     msgs.forEach(function (msg, i) {
@@ -315,7 +332,7 @@
           AVATAR_SVG + "</div><div class=\"mia-bubble-msg\">" +
           escapeHtml(msg.content) + (state.streaming && i === msgs.length - 1 ? '<span class="mia-caret"></span>' : "") +
           "</div></div>";
-        if (i === lastAI && !state.streaming && !state.busy) {
+        if (i === lastAI && lastUser !== -1 && !state.streaming && !state.busy) {
           out +=
             '<div class="mia-feedback">' +
             '<div class="mia-fb-pill">' +
@@ -359,6 +376,15 @@
   }
 
   function renderComposer() {
+    composerEl.classList.toggle("mia-hidden", state.step === "category");
+    var hasCat = !!state.category;
+    ctxRowEl.hidden = !hasCat;
+    if (hasCat) {
+      var cat = CATEGORIES.filter(function (c) { return c.id === state.category; })[0];
+      ctxChipEl.innerHTML =
+        "<span>" + (cat ? cat.emoji + " " + cat.label : state.category) + "</span>" +
+        '<button type="button" class="mia-ctx-clear" aria-label="Clear category">✕</button>';
+    }
     var canSend = inputEl.value.trim().length > 0 && !state.busy;
     sendEl.disabled = !canSend;
     var placeholder =
@@ -383,6 +409,7 @@
     setAvatar("thinking");
     renderMessages();
     inputEl.value = "";
+    inputEl.style.height = "";
     renderComposer();
 
     abortController = new AbortController();
@@ -527,6 +554,15 @@
     }
   });
 
+  composerEl.addEventListener("click", function (e) {
+    if (e.target.closest(".mia-ctx-clear")) {
+      state.category = null;
+      state.step = "category";
+      renderMessages();
+      renderComposer();
+    }
+  });
+
   var listening = false;
   var recognition = null;
   micEl.addEventListener("click", function () {
@@ -577,4 +613,11 @@
   setAvatar("idle");
   renderMessages();
   renderComposer();
+
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-mia-open]") : null;
+    if (t) setOpen(true);
+  });
+
+  if (CONFIG.autoOpen) setOpen(true);
 })();
