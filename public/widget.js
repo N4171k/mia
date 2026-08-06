@@ -123,7 +123,7 @@
       ".mia-wrap[data-unread] .mia-badge-dot{opacity:1;transform:none}",
 
       /* ---------- Panel ---------- */
-      ".mia-panel{position:absolute;bottom:74px;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:392px;max-width:calc(100vw - 20px);height:600px;max-height:calc(100dvh - 116px);border-radius:var(--mia-radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--mia-shadow);border:1px solid var(--mia-line);background:var(--mia-linen);transform-origin:bottom " + (POSITION === "left" ? "left" : "right") + ";opacity:0;transform:scale(.94) translateY(10px);pointer-events:none;transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1);visibility:hidden}",
+      ".mia-panel{position:absolute;bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:392px;max-width:calc(100vw - 20px);height:600px;max-height:calc(100dvh - 40px);border-radius:var(--mia-radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--mia-shadow);border:1px solid var(--mia-line);background:var(--mia-linen);transform-origin:bottom " + (POSITION === "left" ? "left" : "right") + ";opacity:0;transform:scale(.94) translateY(10px);pointer-events:none;transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1);visibility:hidden}",
       ".mia-panel.mia-open{opacity:1;transform:none;pointer-events:auto;visibility:visible}",
 
       /* ---------- Header ---------- */
@@ -146,7 +146,7 @@
       ".mia-header-actions{display:flex;align-items:center;gap:6px;margin-left:auto}",
 
       /* ---------- Messages ---------- */
-      ".mia-body{position:relative;z-index:1;flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--mia-line) transparent;background:var(--mia-linen)}",
+      ".mia-body{position:relative;z-index:1;flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;scrollbar-width:thin;scrollbar-color:var(--mia-line) transparent;background:var(--mia-linen)}",
       ".mia-body::-webkit-scrollbar{width:6px}.mia-body::-webkit-scrollbar-thumb{background:var(--mia-line);border-radius:99px}",
       ".mia-row{display:flex;align-items:flex-end;gap:7px;animation:miaIn .26s cubic-bezier(.22,1,.36,1) both}",
       "@keyframes miaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
