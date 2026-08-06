@@ -379,8 +379,9 @@
         out +=
           '<div class="mia-row mia-ai"><div class="mia-avatar">' +
           avatarMarkup() +
-          '</div><div class="mia-msg">' +
+          '</div><div class="mia-msg"><span class="mia-msg-text">' +
           escapeHtml(msg.content) +
+          "</span>" +
           (state.streaming && i === msgs.length - 1 ? '<span class="mia-caret"></span>' : "") +
           "</div></div>";
 
@@ -514,6 +515,16 @@
         }
 
         state.messages.push({ role: "assistant", content: "" });
+        // Render once to create the DOM row, then grab a stable reference
+        // to its text node. Per-chunk updates patch this node's textContent
+        // directly instead of rebuilding the whole message list — a full
+        // innerHTML rebuild on every chunk was destroying and recreating
+        // the blinking caret element each time, restarting its CSS
+        // animation and making the "typing" indicator look glitchy.
+        renderMessages();
+        var textNodes = bodyEl.querySelectorAll(".mia-ai .mia-msg-text");
+        var streamTextEl = textNodes[textNodes.length - 1] || null;
+
         var reader = res.body.getReader();
         var decoder = new TextDecoder();
         var acc = "";
@@ -532,7 +543,12 @@
           acc += decoder.decode(result.value, { stream: true });
           state.messages[state.messages.length - 1].content = acc;
           setMode("speaking");
-          renderMessages();
+          if (streamTextEl && streamTextEl.isConnected) {
+            streamTextEl.textContent = acc;
+            scrollDown();
+          } else {
+            renderMessages();
+          }
           return reader.read().then(pump);
         }
         return reader.read().then(pump);
