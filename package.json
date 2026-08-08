@@ -6,14 +6,23 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:setup": "tsx scripts/setup-db.ts",
+    "sync:full": "tsx scripts/sync.ts full",
+    "sync:products": "tsx scripts/sync.ts products",
+    "sync:incremental": "tsx scripts/sync.ts incremental"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.112.2",
+    "@vercel/postgres": "^0.10.0",
+    "dotenv": "^17.4.2",
     "framer-motion": "^13.0.0",
     "next": "16.3.0",
     "openai": "^7.4.0",
+    "pg": "^8.22.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "tiktoken": "^1.0.22"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -23,6 +32,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.11",
     "typescript": "^5"
   }
 }

@@ -37,7 +37,7 @@
 
   var HOST = "";
   var CONFIG = window.MIA_CONFIG || {};
-  var GREETING = CONFIG.greeting || "Hi! I'm Mia. What's on your mind today?";
+  var GREETING = CONFIG.greeting || "Hi! I'm Mia. I can help you find products, check orders, or answer questions about our store. What are you looking for today?";
   var POSITION = CONFIG.position === "left" ? "left" : "right";
   var LOCALE = CONFIG.locale || "en-US";
   var MAX_LEN = CONFIG.maxLength || 1200;
@@ -57,10 +57,10 @@
   })();
 
   var CATEGORIES = [
-    { id: "general", label: "General", emoji: "🧸" },
-    { id: "sleep", label: "Sleep", emoji: "😴" },
-    { id: "nutrition", label: "Nutrition", emoji: "🥕" },
-    { id: "something-else", label: "Something else", emoji: "🌼" },
+    { id: "products", label: "Products", emoji: "🛍️" },
+    { id: "orders", label: "Orders & Shipping", emoji: "📦" },
+    { id: "returns", label: "Returns & Refunds", emoji: "↩️" },
+    { id: "general", label: "General Help", emoji: "💬" },
   ];
 
   var AVATAR_SRC = HOST + "/avatar.png";
@@ -295,13 +295,13 @@
       '<div class="mia-body" aria-live="polite"></div>',
       '<div class="mia-composer">',
       '<div class="mia-input-row">',
-      '<div class="mia-input-wrap"><textarea class="mia-input" rows="1" placeholder="Ask Mia anything about parenting…" maxlength="' +
+      '<div class="mia-input-wrap"><textarea class="mia-input" rows="1" placeholder="Ask Mia about products, orders, returns…" maxlength="' +
         MAX_LEN +
         '"></textarea></div>',
       '<button class="mia-btn mia-mic" type="button" aria-label="Voice input" title="Voice input">' + ICON.mic + "</button>",
       '<button class="mia-btn mia-send" type="button" aria-label="Send message" disabled>' + ICON.send + "</button>",
       "</div>",
-      '<div class="mia-meta-row"><span class="mia-counter" hidden></span><span class="mia-note">General guidance only — never a substitute for professional medical advice.</span></div>',
+      '<div class="mia-meta-row"><span class="mia-counter" hidden></span><span class="mia-note">Product info & policies only — not medical advice.</span></div>',
       "</div>",
     ].join("")
   );
@@ -315,7 +315,6 @@
   var inputEl = panel.querySelector(".mia-input");
   var micEl = panel.querySelector(".mia-mic");
   var sendEl = panel.querySelector(".mia-send");
-  var avatarWrapEl = panel.querySelector(".mia-header .mia-avatar");
   var statusTextEl = panel.querySelector("[data-status-text]");
   var closeEl = panel.querySelector(".mia-close-btn");
   var resetBtnEl = panel.querySelector(".mia-reset-btn");
@@ -460,7 +459,7 @@
 
     var placeholder = state.category
       ? "Ask about " + categoryById(state.category).label.toLowerCase() + "…"
-      : "Ask Mia anything about parenting…";
+      : "Ask Mia about products, orders, returns…";
     if (inputEl.placeholder !== placeholder) inputEl.placeholder = placeholder;
   }
 
@@ -480,16 +479,21 @@
     inputEl.style.height = "";
     renderComposer();
 
-    var category = state.category || "general";
     abortController = new AbortController();
+
+    var storeContext = {
+      url: window.location.origin,
+      pageUrl: window.location.href,
+      pageTitle: document.title
+    };
 
     fetch(HOST + "/api/mia/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        category: category,
         message: text,
         history: state.messages.slice(0, -1),
+        store: storeContext
       }),
       signal: abortController.signal,
     })

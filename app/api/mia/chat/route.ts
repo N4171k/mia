@@ -1,24 +1,22 @@
-import { getCategory, isTrustedSearchCategory } from "@/lib/categories";
 import { corsPreflight, withCors } from "@/lib/cors";
-import { moderateInput, moderateOutput, MODERATION_REFUSAL } from "@/lib/moderation";
-import { buildSystemPrompt } from "@/lib/prompts";
-import { scopedWebSearch } from "@/lib/web-search";
-import type { ChatMessage } from "@/lib/types";
+import { moderateInput, MODERATION_REFUSAL } from "@/lib/moderation";
+import { generateResponse } from "@/lib/rag/pipeline";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_MESSAGES = 12;
 
-interface ChatRequest {
-  category?: string;
-  message?: string;
-  history?: Array<{ role: string; content: string }>;
-}
+type SimpleMessage = { role: "user" | "assistant"; content: string };
 
-function isLowConfidenceQuery(message: string): boolean {
-  const words = message.trim().split(/\s+/);
-  return words.length < 4;
+interface ChatRequest {
+  message?: string;
+  history?: SimpleMessage[];
+  store?: {
+    url?: string;
+    pageUrl?: string;
+    pageTitle?: string;
+  };
 }
 
 export async function OPTIONS() {
@@ -35,7 +33,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const category = getCategory(body.category);
   const message = (body.message ?? "").trim().slice(0, 2000);
 
   if (!message) {
@@ -54,18 +51,17 @@ export async function POST(req: Request) {
     );
   }
 
-  const history: ChatMessage[] = Array.isArray(body.history)
+  const history: SimpleMessage[] = Array.isArray(body.history)
     ? body.history
         .filter(
-          (m): m is { role: "user" | "assistant"; content: string } =>
-            !!m && (m.role === "user" || m.role === "assistant")
+          (m): m is SimpleMessage =>
+            !!m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string"
         )
         .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
         .slice(-MAX_MESSAGES)
     : [];
 
-  const useSearch = isTrustedSearchCategory(category.id) || isLowConfidenceQuery(message);
-  const searchResults = useSearch ? await scopedWebSearch(message) : null;
+  const currentPageUrl = body.store?.pageUrl;
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
@@ -80,54 +76,25 @@ export async function POST(req: Request) {
     );
   }
 
-  const { OpenAI } = await import("openai");
-  const client = new OpenAI({ apiKey });
+  try {
+    const stream = await generateResponse(message, history, currentPageUrl);
 
-  const stream = await client.chat.completions.create({
-    model: process.env.OPENAI_MODEL ?? "gpt-4o",
-    stream: true,
-    temperature: 0.7,
-    max_tokens: 700,
-    messages: [
-      { role: "system", content: buildSystemPrompt(category, searchResults) },
-      ...history,
-      { role: "user", content: message },
-    ],
-  });
-
-  const encoder = new TextEncoder();
-
-  const readable = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      let full = "";
-      try {
-        for await (const chunk of stream) {
-          const delta = chunk.choices[0]?.delta?.content ?? "";
-          if (delta) {
-            full += delta;
-            controller.enqueue(encoder.encode(delta));
-          }
-        }
-        controller.close();
-      } catch (err) {
-        controller.error(err);
-        return;
-      }
-
-      const output = moderateOutput(full);
-      if (output.flagged) {
-        console.warn("[mia] output flagged by basic moderation (anonymized, not stored)");
-      }
-    },
-  });
-
-  return withCors(
-    new Response(readable, {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
-        "X-Content-Type-Options": "nosniff",
-      },
-    })
-  );
+    return withCors(
+      new Response(stream, {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Content-Type-Options": "nosniff",
+        },
+      })
+    );
+  } catch (error) {
+    console.error("[mia] Chat error:", error);
+    return withCors(
+      Response.json(
+        { error: "Something went wrong. Please try again." },
+        { status: 500 }
+      )
+    );
+  }
 }
