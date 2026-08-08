@@ -1,9 +1,16 @@
 import Link from "next/link";
+import Script from "next/script";
 import { CATEGORIES } from "@/lib/categories";
 
 export default function Home() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-6 py-10">
+    <>
+      <Script
+        src="/widget.js"
+        strategy="afterInteractive"
+        id="mia-widget"
+      />
+      <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-6 py-10">
       <header className="flex items-center justify-between">
         <p className="text-sm font-bold tracking-tight text-[#4A2E2E]">
           Mom&apos;s Home
