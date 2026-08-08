@@ -75,5 +75,6 @@ export default function Home() {
         <code className="font-mono">&lt;/body&gt;</code>
       </footer>
     </div>
+  </>
   );
 }
