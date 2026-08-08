@@ -146,7 +146,7 @@
       ".mia-header-actions{display:flex;align-items:center;gap:6px;margin-left:auto}",
 
       /* ---------- Messages ---------- */
-      ".mia-body{position:relative;z-index:1;flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;scrollbar-width:thin;scrollbar-color:var(--mia-line) transparent;background:var(--mia-linen)}",
+      ".mia-body{position:relative;z-index:1;flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--mia-line) transparent;background:var(--mia-linen)}",
       ".mia-body::-webkit-scrollbar{width:6px}.mia-body::-webkit-scrollbar-thumb{background:var(--mia-line);border-radius:99px}",
       ".mia-row{display:flex;align-items:flex-end;gap:7px;animation:miaIn .26s cubic-bezier(.22,1,.36,1) both}",
       "@keyframes miaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
@@ -188,6 +188,16 @@
 
       /* ---------- Composer ---------- */
       ".mia-composer{position:relative;z-index:1;flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 8px;background:var(--mia-surface);border-top:1px solid var(--mia-line)}",
+
+      /* ---------- Product Cards ---------- */
+      ".mia-product-card{margin:4px 0;border-radius:var(--mia-radius-sm);border:1px solid var(--mia-line);background:var(--mia-surface);overflow:hidden}",
+      ".mia-product-link{display:block;text-decoration:none;color:inherit;padding:12px 14px;transition:background .15s ease}",
+      ".mia-product-link:hover{background:var(--mia-berry-light)}",
+      ".mia-product-content{display:flex;align-items:center;gap:10px}",
+      ".mia-product-icon{font-size:18px}",
+      ".mia-product-text{flex:1;font-weight:600;color:var(--mia-ink);font-size:13.5px}",
+      ".mia-product-arrow{color:var(--mia-berry);font-weight:700;font-size:16px}",
+      ".mia-link{color:var(--mia-berry-deep);text-decoration:underline;word-break:break-all}",
       ".mia-input-row{display:flex;align-items:flex-end;gap:8px}",
       ".mia-input-wrap{flex:1;display:flex;flex-direction:column;background:var(--mia-linen);border:1.5px solid var(--mia-line);border-radius:20px;padding:2px;transition:border-color .15s ease}",
       ".mia-input-wrap:focus-within{border-color:var(--mia-berry)}",
@@ -233,12 +243,40 @@
     return node;
   }
 
-  function escapeHtml(str) {
+function escapeHtml(str) {
     return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+  }
+
+  function parseMarkdown(text) {
+    return text
+      .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/~~(.+?)~~/g, '<del>$1</del>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function renderProductCards(text) {
+    const urlRegex = /(https?:\/\/[^\s<>"{}|\\^`[\]]+)/g;
+    return text.replace(urlRegex, function(url) {
+      const isProduct = /\/products?\/|\/item\/|\/p\/|\?pid=|product/i.test(url);
+      if (isProduct) {
+        return '<div class="mia-product-card" data-url="' + escapeHtml(url) + '">' +
+               '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="mia-product-link">' +
+               '<div class="mia-product-content">' +
+               '<span class="mia-product-icon">🛍️</span>' +
+               '<span class="mia-product-text">View Product</span>' +
+               '<span class="mia-product-arrow">→</span>' +
+               '</div></a></div>';
+      }
+      return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="mia-link">' + escapeHtml(url) + '</a>';
+    });
   }
 
   function avatarMarkup() {
@@ -375,11 +413,13 @@
         out +=
           '<div class="mia-row mia-user"><div class="mia-msg">' + escapeHtml(msg.content) + "</div></div>";
       } else {
+        var aiContent = parseMarkdown(msg.content);
+        aiContent = renderProductCards(aiContent);
         out +=
           '<div class="mia-row mia-ai"><div class="mia-avatar">' +
           avatarMarkup() +
           '</div><div class="mia-msg"><span class="mia-msg-text">' +
-          escapeHtml(msg.content) +
+          aiContent +
           "</span>" +
           (state.streaming && i === msgs.length - 1 ? '<span class="mia-caret"></span>' : "") +
           "</div></div>";
