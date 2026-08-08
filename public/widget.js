@@ -56,7 +56,7 @@
     if (!HOST) HOST = window.location.origin;
   })();
 
-  var CATEGORIES = [
+  var CATEGORIES = CONFIG.categories || [
     { id: "products", label: "Products", emoji: "🛍️" },
     { id: "orders", label: "Orders & Shipping", emoji: "📦" },
     { id: "returns", label: "Returns & Refunds", emoji: "↩️" },
@@ -140,7 +140,7 @@
       "@keyframes miaPulseDraw{0%{stroke-dashoffset:60}45%{stroke-dashoffset:0}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}",
       ".mia-panel[data-mode=\"thinking\"] .mia-pulse path{stroke:#F4CD79;animation-duration:1.1s}",
       ".mia-panel[data-mode=\"speaking\"] .mia-pulse path{stroke:#8CE0A8;animation-duration:.7s}",
-      ".mia-header-btn{margin-left:auto;flex-shrink:0;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s ease,transform .15s ease}",
+      ".mia-header-btn{margin-left:auto;flex-shrink:0;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s ease,transform .15s ease}",
       ".mia-header-btn:hover{background:rgba(255,255,255,.3)}",
       ".mia-header-btn.mia-close-btn:hover{transform:rotate(90deg)}",
       ".mia-header-actions{display:flex;align-items:center;gap:6px;margin-left:auto}",
@@ -413,7 +413,8 @@ function escapeHtml(str) {
         out +=
           '<div class="mia-row mia-user"><div class="mia-msg">' + escapeHtml(msg.content) + "</div></div>";
       } else {
-        var aiContent = parseMarkdown(msg.content);
+        var aiContent = escapeHtml(msg.content);
+        aiContent = parseMarkdown(aiContent);
         aiContent = renderProductCards(aiContent);
         out +=
           '<div class="mia-row mia-ai"><div class="mia-avatar">' +
