@@ -156,8 +156,11 @@
       ".mia-ai .mia-msg{background:var(--mia-surface);color:var(--mia-ink);border:1px solid var(--mia-line);border-bottom-left-radius:5px}",
       ".mia-ai .mia-avatar{width:24px;height:24px;background:var(--mia-berry-light)}",
       ".mia-ai .mia-avatar .mia-avatar-fallback{color:var(--mia-berry-deep);font-size:11px}",
-      ".mia-caret{display:inline-block;width:2px;height:13px;margin-left:1px;vertical-align:-2px;background:var(--mia-berry);animation:miaCaret .8s ease-in-out infinite}",
-      "@keyframes miaCaret{0%,100%{opacity:1}50%{opacity:.15}}",
+      ".mia-skeleton{display:flex;flex-direction:column;gap:7px;padding:2px 0;max-width:80%}",
+      ".mia-skeleton-line{height:11px;border-radius:6px;background:linear-gradient(90deg,var(--mia-line) 25%,var(--mia-surface) 50%,var(--mia-line) 75%);background-size:200% 100%;animation:miaShimmer 1.3s ease-in-out infinite}",
+      ".mia-skeleton-line:nth-child(2){width:86%}",
+      ".mia-skeleton-line:nth-child(3){width:58%}",
+      "@keyframes miaShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}",
 
       /* ---------- Error row ---------- */
       ".mia-error-row{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 31px}",
@@ -412,13 +415,14 @@ function escapeHtml(str) {
         var aiContent = escapeHtml(msg.content);
         aiContent = parseMarkdown(aiContent);
         aiContent = renderProductCards(aiContent);
+        var isStreamingLast = state.streaming && i === msgs.length - 1;
         out +=
           '<div class="mia-row mia-ai"><div class="mia-avatar">' +
           avatarMarkup() +
-          '</div><div class="mia-msg"><span class="mia-msg-text">' +
-          aiContent +
-          "</span>" +
-          (state.streaming && i === msgs.length - 1 ? '<span class="mia-caret"></span>' : "") +
+          '</div><div class="mia-msg">' +
+          (isStreamingLast && !msg.content.trim()
+            ? '<span class="mia-skeleton" role="status" aria-label="Mia is typing"><span class="mia-skeleton-line"></span><span class="mia-skeleton-line"></span><span class="mia-skeleton-line"></span></span>'
+            : '<span class="mia-msg-text">' + aiContent + "</span>") +
           "</div></div>";
 
         if (i === lastAiIndex && hasUserMsg && !state.streaming && !state.busy && !msg.rated) {
@@ -508,6 +512,7 @@ function escapeHtml(str) {
     state.lastError = null;
     state.lastUserText = text;
     state.messages.push({ role: "user", content: text });
+    state.messages.push({ role: "assistant", content: "" });
     state.streaming = true;
     state.busy = true;
     setMode("thinking");
@@ -540,7 +545,7 @@ function escapeHtml(str) {
           return res.json().then(function (data) {
             var msg = (data && (data.refusal || data.error)) || null;
             if (msg) {
-              state.messages.push({ role: "assistant", content: msg });
+              state.messages[state.messages.length - 1].content = msg;
             } else {
               state.messages.pop();
               state.lastError = "Something went wrong on our end.";
@@ -555,17 +560,8 @@ function escapeHtml(str) {
           return;
         }
 
-        state.messages.push({ role: "assistant", content: "" });
-        // Render once to create the DOM row, then grab a stable reference
-        // to its text node. Per-chunk updates patch this node's textContent
-        // directly instead of rebuilding the whole message list — a full
-        // innerHTML rebuild on every chunk was destroying and recreating
-        // the blinking caret element each time, restarting its CSS
-        // animation and making the "typing" indicator look glitchy.
-        renderMessages();
-        var textNodes = bodyEl.querySelectorAll(".mia-ai .mia-msg-text");
-        var streamTextEl = textNodes[textNodes.length - 1] || null;
-
+        // Chunks are buffered locally; the full reply is committed to the
+        // DOM in one shot when the stream ends (skeleton shows meanwhile).
         var reader = res.body.getReader();
         var decoder = new TextDecoder();
         var acc = "";
@@ -582,14 +578,7 @@ function escapeHtml(str) {
             return;
           }
           acc += decoder.decode(result.value, { stream: true });
-          state.messages[state.messages.length - 1].content = acc;
-          setMode("speaking");
-          if (streamTextEl && streamTextEl.isConnected) {
-            streamTextEl.textContent = acc;
-            scrollDown();
-          } else {
-            renderMessages();
-          }
+          if (acc.trim()) setMode("speaking");
           return reader.read().then(pump);
         }
         return reader.read().then(pump);
