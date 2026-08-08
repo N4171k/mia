@@ -263,19 +263,15 @@ function escapeHtml(str) {
   }
 
   function renderProductCards(text) {
-    const urlRegex = /(https?:\/\/[^\s<>"{}|\\^`[\]]+)/g;
-    return text.replace(urlRegex, function(url) {
+    // Prefix (^|[^"'(]) prevents the regex from cannibalizing URLs already inside href="..." or [markdown](...)
+    const urlRegex = /(^|[^"'(])(https?:\/\/[^\s<>"{}|\\^`[\]]+)/g;
+    return text.replace(urlRegex, function(match, prefix, url) {
       const isProduct = /\/products?\/|\/item\/|\/p\/|\?pid=|product/i.test(url);
       if (isProduct) {
-        return '<div class="mia-product-card" data-url="' + escapeHtml(url) + '">' +
-               '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="mia-product-link">' +
-               '<div class="mia-product-content">' +
-               '<span class="mia-product-icon">🛍️</span>' +
-               '<span class="mia-product-text">View Product</span>' +
-               '<span class="mia-product-arrow">→</span>' +
-               '</div></a></div>';
+        // style="white-space:nowrap" prevents the vertical single-letter stacking
+        return prefix + '<div class="mia-product-card"><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="mia-product-link"><div class="mia-product-content"><span class="mia-product-icon">🛍️</span><span class="mia-product-text" style="white-space:nowrap">View Product</span><span class="mia-product-arrow">→</span></div></a></div>';
       }
-      return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="mia-link">' + escapeHtml(url) + '</a>';
+      return prefix + '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="mia-link">' + escapeHtml(url) + '</a>';
     });
   }
 
