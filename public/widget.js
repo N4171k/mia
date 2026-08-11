@@ -156,12 +156,11 @@
       ".mia-ai .mia-msg{background:var(--mia-surface);color:var(--mia-ink);border:1px solid var(--mia-line);border-bottom-left-radius:5px}",
       ".mia-ai .mia-avatar{width:24px;height:24px;background:var(--mia-berry-light)}",
       ".mia-ai .mia-avatar .mia-avatar-fallback{color:var(--mia-berry-deep);font-size:11px}",
-      ".mia-skeleton{display:flex;flex-direction:column;gap:7px;padding:2px 0;max-width:80%}",
-      ".mia-skeleton-line{height:11px;border-radius:6px;background:linear-gradient(90deg,var(--mia-line) 25%,var(--mia-surface) 50%,var(--mia-line) 75%);background-size:200% 100%;animation:miaShimmer 1.3s ease-in-out infinite}",
+      ".mia-skeleton{display:flex;flex-direction:column;gap:7px;padding:2px 0;width:140px;animation:miaPulse 1.5s infinite}",
+      ".mia-skeleton-line{height:11px;border-radius:6px;background:var(--mia-berry-light);width:100%}",
       ".mia-skeleton-line:nth-child(2){width:86%}",
       ".mia-skeleton-line:nth-child(3){width:58%}",
-      "@keyframes miaShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}",
-
+      "@keyframes miaPulse{0%,100%{opacity:.4}50%{opacity:1}}",
       /* ---------- Error row ---------- */
       ".mia-error-row{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 31px}",
       ".mia-error-text{font-size:12px;color:var(--mia-ink-soft)}",
