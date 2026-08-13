@@ -119,7 +119,7 @@
       ".mia-wrap[data-unread] .mia-badge-dot{opacity:1;transform:scale(1)}",
 
       /* ---------- Panel ---------- */
-      ".mia-panel{position:absolute;bottom:calc(100% + 16px);" + (POSITION === "left" ? "left:0" : "right:0") + ";width:380px;max-width:calc(100vw - 32px);height:600px;max-height:calc(100dvh - 100px);border-radius:var(--mia-radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--mia-shadow);border:1px solid var(--mia-border);background:var(--mia-surface);transform-origin:bottom " + (POSITION === "left" ? "left" : "right") + ";opacity:0;transform:scale(0.95) translateY(10px);pointer-events:none;transition:all 0.2s cubic-bezier(0.16,1,0.3,1);visibility:hidden}",
+      ".mia-panel{position:absolute;bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:380px;max-width:calc(100vw - 32px);height:600px;max-height:calc(100dvh - 100px);border-radius:var(--mia-radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--mia-shadow);border:1px solid var(--mia-border);background:var(--mia-surface);transform-origin:bottom " + (POSITION === "left" ? "left" : "right") + ";opacity:0;transform:scale(0.95) translateY(10px);pointer-events:none;transition:all 0.2s cubic-bezier(0.16,1,0.3,1);visibility:hidden}",
       ".mia-panel.mia-open{opacity:1;transform:none;pointer-events:auto;visibility:visible}",
 
       /* ---------- Header ---------- */
@@ -193,7 +193,8 @@
       ".mia-input-row{display:flex;align-items:flex-end;gap:8px;width:100%}",
       ".mia-input-wrap{flex:1;display:flex;flex-direction:column;background:var(--mia-bg);border:1px solid var(--mia-border);border-radius:var(--mia-radius-md);padding:2px;transition:border-color 0.15s ease}",
       ".mia-input-wrap:focus-within{border-color:var(--mia-primary);background:var(--mia-surface)}",
-      ".mia-input{flex:1;min-height:36px;max-height:120px;resize:none;border:none;background:transparent;padding:8px;font-size:14px;color:var(--mia-text);outline:none;line-height:1.4}",
+      ".mia-input{flex:1;min-height:36px;max-height:120px;resize:none;border:none;background:transparent;padding:8px 12px;font-size:14px;color:var(--mia-text);outline:none;line-height:1.4;overflow:hidden;scrollbar-width:none}",
+      ".mia-input::-webkit-scrollbar{display:none}",
       ".mia-input::placeholder{color:var(--mia-text-soft)}",
       ".mia-input:disabled{opacity:.6}",
       ".mia-btn{width:36px;height:36px;border-radius:var(--mia-radius-sm);border:none;display:flex;align-items:center;justify-content:center;transition:all 0.15s ease}",
