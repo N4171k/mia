@@ -82,154 +82,140 @@
       '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   };
 
-  /* ============================ STYLES ============================ */
-  /* Token system — deliberately not the default cream+terracotta look.
-     Berry / sage / gold on linen. Signature element: the heartbeat
-     trace used once, in the status row, instead of a generic ping. */
+  /* ============================ TOKENS ============================ */
   var TOKENS = [
     ":host{",
-    "--mia-berry:#B84A63;--mia-berry-deep:#93374C;--mia-berry-light:#F2DEE2;",
-    "--mia-sage:#7C9473;--mia-sage-light:#E7EDE2;",
-    "--mia-gold:#E0A73C;",
-    "--mia-linen:#FBF6EF;--mia-surface:#FFFFFF;",
-    "--mia-ink:#3A2E30;--mia-ink-soft:#8B7671;--mia-line:#EFE1D8;",
-    "--mia-radius-lg:26px;--mia-radius-md:18px;--mia-radius-sm:12px;",
-    "--mia-shadow:0 24px 64px rgba(58,46,48,.22),0 3px 12px rgba(58,46,48,.08);",
+    "--mia-primary: #0F172A;",
+    "--mia-primary-hover: #334155;",
+    "--mia-surface: #FFFFFF;",
+    "--mia-bg: #F8FAFC;",
+    "--mia-border: #E2E8F0;",
+    "--mia-text: #0F172A;",
+    "--mia-text-soft: #64748B;",
+    "--mia-radius-lg: 16px; --mia-radius-md: 12px; --mia-radius-sm: 8px;",
+    "--mia-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);",
     "all:initial;",
-    "}",
+    "}"
   ].join("");
 
+  /* ============================ STYLES ============================ */
   var STYLE =
     TOKENS +
     [
-      "*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
+      "*{box-sizing:border-box;margin:0;padding:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif}",
       "[hidden]{display:none!important}",
-      "button{font:inherit;color:inherit}",
-      "button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2.5px solid var(--mia-gold);outline-offset:2px}",
+      "button{font:inherit;color:inherit;cursor:pointer}",
+      "button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--mia-primary);outline-offset:2px}",
 
-      ".mia-wrap{position:fixed;bottom:20px;" + (POSITION === "left" ? "left:20px" : "right:20px") + ";z-index:2147483000}",
+      ".mia-wrap{position:fixed;bottom:24px;" + (POSITION === "left" ? "left:24px" : "right:24px") + ";z-index:2147483000}",
 
       /* ---------- Launcher ---------- */
-      ".mia-bubble{position:relative;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,var(--mia-berry),var(--mia-berry-deep));box-shadow:0 14px 30px rgba(147,55,76,.38),0 2px 8px rgba(58,46,48,.14);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease}",
-      ".mia-bubble:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 18px 38px rgba(147,55,76,.46),0 4px 10px rgba(58,46,48,.16)}",
-      ".mia-bubble:active{transform:scale(.95)}",
-      ".mia-bubble-inner{width:34px;height:34px;object-fit:contain;display:block;border-radius:50%}",
-      ".mia-bubble-fallback{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}",
-      ".mia-bubble .mia-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--mia-berry);opacity:0;animation:miaRing 2.6s ease-out infinite}",
-      ".mia-wrap[data-pulsed] .mia-bubble .mia-ring{animation:none;opacity:0}",
-      "@keyframes miaRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.5);opacity:0}}",
-      ".mia-badge-dot{position:absolute;top:-2px;" + (POSITION === "left" ? "right:-2px" : "left:-2px") + ";width:12px;height:12px;border-radius:50%;background:var(--mia-gold);border:2px solid var(--mia-linen);opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .2s ease}",
-      ".mia-wrap[data-unread] .mia-badge-dot{opacity:1;transform:none}",
+      ".mia-bubble{position:relative;width:56px;height:56px;border-radius:50%;border:none;background:var(--mia-primary);color:var(--mia-surface);box-shadow:var(--mia-shadow);transition:transform 0.2s ease, box-shadow 0.2s ease}",
+      ".mia-bubble:hover{transform:translateY(-2px);box-shadow:0 20px 25px -5px rgba(0,0,0,0.15)}",
+      ".mia-bubble:active{transform:scale(0.95)}",
+      ".mia-bubble-inner{width:28px;height:28px;object-fit:contain;display:block;border-radius:50%;margin:auto}",
+      ".mia-bubble-fallback{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.2);font-weight:600;font-size:14px;margin:auto}",
+      ".mia-badge-dot{position:absolute;top:0;" + (POSITION === "left" ? "right:0" : "left:0") + ";width:12px;height:12px;border-radius:50%;background:#EF4444;border:2px solid var(--mia-surface);opacity:0;transform:scale(0);transition:all 0.2s ease}",
+      ".mia-wrap[data-unread] .mia-badge-dot{opacity:1;transform:scale(1)}",
 
       /* ---------- Panel ---------- */
-      ".mia-panel{position:absolute;bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:392px;max-width:calc(100vw - 20px);height:600px;max-height:calc(100dvh - 40px);border-radius:var(--mia-radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--mia-shadow);border:1px solid var(--mia-line);background:var(--mia-linen);transform-origin:bottom " + (POSITION === "left" ? "left" : "right") + ";opacity:0;transform:scale(.94) translateY(10px);pointer-events:none;transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1);visibility:hidden}",
+      ".mia-panel{position:absolute;bottom:calc(100% + 16px);" + (POSITION === "left" ? "left:0" : "right:0") + ";width:380px;max-width:calc(100vw - 32px);height:600px;max-height:calc(100dvh - 100px);border-radius:var(--mia-radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--mia-shadow);border:1px solid var(--mia-border);background:var(--mia-surface);transform-origin:bottom " + (POSITION === "left" ? "left" : "right") + ";opacity:0;transform:scale(0.95) translateY(10px);pointer-events:none;transition:all 0.2s cubic-bezier(0.16,1,0.3,1);visibility:hidden}",
       ".mia-panel.mia-open{opacity:1;transform:none;pointer-events:auto;visibility:visible}",
 
       /* ---------- Header ---------- */
-      ".mia-header{position:relative;z-index:1;display:flex;align-items:center;gap:11px;padding:15px 14px;background:linear-gradient(120deg,var(--mia-berry-deep),var(--mia-berry));flex-shrink:0}",
-      ".mia-avatar{position:relative;width:40px;height:40px;flex-shrink:0;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.16)}",
-      ".mia-avatar img{width:100%;height:100%;object-fit:cover;display:block}",
-      ".mia-avatar .mia-avatar-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}",
-      ".mia-head-text{min-width:0;flex:1}",
-      ".mia-title{font-size:15.5px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.25}",
-      /* signature element: heartbeat trace instead of a plain status dot */
-      ".mia-status{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11.5px;color:rgba(255,255,255,.88);font-weight:500}",
-      ".mia-pulse{width:30px;height:12px;overflow:visible;flex-shrink:0}",
-      ".mia-pulse path{fill:none;stroke:#8CE0A8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:miaPulseDraw 2.4s ease-in-out infinite}",
-      "@keyframes miaPulseDraw{0%{stroke-dashoffset:60}45%{stroke-dashoffset:0}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}",
-      ".mia-panel[data-mode=\"thinking\"] .mia-pulse path{stroke:#F4CD79;animation-duration:1.1s}",
-      ".mia-panel[data-mode=\"speaking\"] .mia-pulse path{stroke:#8CE0A8;animation-duration:.7s}",
-      ".mia-header-btn{margin-left:auto;flex-shrink:0;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s ease,transform .15s ease}",
-      ".mia-header-btn:hover{background:rgba(255,255,255,.3)}",
-      ".mia-header-btn.mia-close-btn:hover{transform:rotate(90deg)}",
-      ".mia-header-actions{display:flex;align-items:center;gap:6px;margin-left:auto}",
+      ".mia-header{display:flex;align-items:center;gap:12px;padding:16px;background:var(--mia-surface);border-bottom:1px solid var(--mia-border);flex-shrink:0}",
+      ".mia-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--mia-bg);display:flex;align-items:center;justify-content:center}",
+      ".mia-avatar img{width:100%;height:100%;object-fit:cover}",
+      ".mia-avatar .mia-avatar-fallback{font-weight:600;color:var(--mia-text-soft)}",
+      ".mia-head-text{flex:1}",
+      ".mia-title{font-size:15px;font-weight:600;color:var(--mia-text)}",
+      ".mia-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mia-text-soft)}",
+      ".mia-status-dot{width:8px;height:8px;border-radius:50%;background:#10B981}",
+      ".mia-panel[data-mode=\"thinking\"] .mia-status-dot{background:#F59E0B;animation:miaPulse 1s infinite}",
+      "@keyframes miaPulse{0%,100%{opacity:.4}50%{opacity:1}}",
+      ".mia-header-actions{display:flex;gap:4px}",
+      ".mia-header-btn{width:32px;height:32px;border-radius:var(--mia-radius-sm);border:none;background:transparent;color:var(--mia-text-soft);display:flex;align-items:center;justify-content:center;transition:background 0.15s ease}",
+      ".mia-header-btn:hover{background:var(--mia-bg);color:var(--mia-text)}",
 
       /* ---------- Messages ---------- */
-      ".mia-body{position:relative;z-index:1;flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--mia-line) transparent;background:var(--mia-linen)}",
-      ".mia-body::-webkit-scrollbar{width:6px}.mia-body::-webkit-scrollbar-thumb{background:var(--mia-line);border-radius:99px}",
-      ".mia-row{display:flex;align-items:flex-end;gap:7px;animation:miaIn .26s cubic-bezier(.22,1,.36,1) both}",
-      "@keyframes miaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
+      ".mia-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--mia-bg)}",
+      ".mia-row{display:flex;align-items:flex-end;gap:8px;animation:miaIn 0.2s ease-out both}",
+      "@keyframes miaIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}",
       ".mia-row.mia-user{flex-direction:row-reverse}",
-      ".mia-msg{max-width:80%;padding:10px 14px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;border-radius:var(--mia-radius-md)}",
-      ".mia-user .mia-msg{background:var(--mia-berry);color:#fff;border-bottom-right-radius:5px}",
-      ".mia-ai .mia-msg{background:var(--mia-surface);color:var(--mia-ink);border:1px solid var(--mia-line);border-bottom-left-radius:5px}",
-      ".mia-ai .mia-avatar{width:24px;height:24px;background:var(--mia-berry-light)}",
-      ".mia-ai .mia-avatar .mia-avatar-fallback{color:var(--mia-berry-deep);font-size:11px}",
-      ".mia-skeleton{display:flex;flex-direction:column;gap:7px;padding:2px 0;width:140px;animation:miaPulse 1.5s infinite}",
-      ".mia-skeleton-line{height:11px;border-radius:6px;background:var(--mia-berry-light);width:100%}",
-      ".mia-skeleton-line:nth-child(2){width:86%}",
-      ".mia-skeleton-line:nth-child(3){width:58%}",
-      "@keyframes miaPulse{0%,100%{opacity:.4}50%{opacity:1}}",
+      ".mia-msg{max-width:85%;padding:10px 14px;font-size:14px;line-height:1.5;border-radius:var(--mia-radius-md)}",
+      ".mia-user .mia-msg{background:var(--mia-primary);color:var(--mia-surface);border-bottom-right-radius:4px}",
+      ".mia-ai .mia-msg{background:var(--mia-surface);color:var(--mia-text);border:1px solid var(--mia-border);border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,0.02)}",
+      ".mia-ai .mia-avatar{width:28px;height:28px;margin-bottom:2px}",
+      ".mia-skeleton{display:flex;gap:4px;padding:4px 0}",
+      ".mia-skeleton-dot{width:6px;height:6px;border-radius:50%;background:var(--mia-border);animation:miaBounce 1.4s infinite ease-in-out both}",
+      ".mia-skeleton-dot:nth-child(1){animation-delay:-0.32s}.mia-skeleton-dot:nth-child(2){animation-delay:-0.16s}",
+      "@keyframes miaBounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}",
+
       /* ---------- Error row ---------- */
-      ".mia-error-row{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 31px}",
-      ".mia-error-text{font-size:12px;color:var(--mia-ink-soft)}",
-      ".mia-retry-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mia-berry-deep);background:var(--mia-berry-light);border:none;border-radius:99px;padding:5px 11px;cursor:pointer;transition:background .15s ease}",
-      ".mia-retry-btn:hover{background:#E9C6CD}",
+      ".mia-error-row{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 35px}",
+      ".mia-error-text{font-size:12px;color:var(--mia-text-soft)}",
+      ".mia-retry-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mia-primary);background:var(--mia-bg);border:none;border-radius:99px;padding:5px 11px;cursor:pointer;transition:background 0.15s ease}",
+      ".mia-retry-btn:hover{background:var(--mia-border)}",
 
       /* ---------- Feedback ---------- */
-      ".mia-feedback{display:flex;align-items:center;gap:8px;padding:1px 2px 1px 31px;font-size:12px;color:var(--mia-ink-soft);flex-wrap:wrap}",
-      ".mia-fb-pill{display:flex;align-items:center;gap:3px;background:var(--mia-surface);border:1px solid var(--mia-line);border-radius:99px;padding:4px 4px 4px 12px}",
-      ".mia-fb-pill button{width:25px;height:25px;border-radius:50%;border:none;background:transparent;cursor:pointer;font-size:12.5px;display:flex;align-items:center;justify-content:center;transition:background .15s ease,transform .15s ease}",
-      ".mia-fb-pill button:hover{transform:scale(1.15);background:var(--mia-sage-light)}",
-      ".mia-thanks{color:var(--mia-ink);font-weight:500}",
+      ".mia-feedback{display:flex;align-items:center;gap:8px;padding:1px 2px 1px 35px;font-size:12px;color:var(--mia-text-soft);flex-wrap:wrap}",
+      ".mia-fb-pill{display:flex;align-items:center;gap:3px;background:var(--mia-surface);border:1px solid var(--mia-border);border-radius:99px;padding:4px 4px 4px 12px}",
+      ".mia-fb-pill button{width:25px;height:25px;border-radius:50%;border:none;background:transparent;cursor:pointer;font-size:12.5px;display:flex;align-items:center;justify-content:center;transition:background 0.15s ease}",
+      ".mia-fb-pill button:hover{background:var(--mia-bg)}",
+      ".mia-thanks{color:var(--mia-text);font-weight:500}",
       ".mia-fb-note{display:flex;gap:6px;align-items:center;width:100%;margin-top:2px}",
-      ".mia-fb-note input{flex:1;font-size:12px;border:1px solid var(--mia-line);border-radius:99px;padding:6px 12px;background:var(--mia-surface);color:var(--mia-ink)}",
-      ".mia-fb-note button{font-size:12px;font-weight:600;color:#fff;background:var(--mia-berry);border:none;border-radius:99px;padding:6px 12px;cursor:pointer;flex-shrink:0}",
+      ".mia-fb-note input{flex:1;font-size:12px;border:1px solid var(--mia-border);border-radius:99px;padding:6px 12px;background:var(--mia-surface);color:var(--mia-text)}",
+      ".mia-fb-note button{font-size:12px;font-weight:600;color:var(--mia-surface);background:var(--mia-primary);border:none;border-radius:99px;padding:6px 12px;cursor:pointer;flex-shrink:0}",
 
       /* ---------- Suggestion strip (was a blocking gate; now optional) ---------- */
       ".mia-suggest{display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px}",
-      ".mia-suggest-title{font-size:11.5px;font-weight:600;color:var(--mia-ink-soft);text-transform:uppercase;letter-spacing:.05em;padding:0 2px}",
+      ".mia-suggest-title{font-size:11.5px;font-weight:600;color:var(--mia-text-soft);text-transform:uppercase;letter-spacing:.05em;padding:0 2px}",
       ".mia-suggest-row{display:flex;flex-wrap:wrap;gap:8px}",
-      ".mia-chip-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;border:1px solid var(--mia-line);background:var(--mia-surface);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mia-ink);transition:border-color .15s ease,transform .15s ease,background .15s ease}",
-      ".mia-chip-btn:hover{border-color:var(--mia-berry);background:var(--mia-berry-light);transform:translateY(-1px)}",
+      ".mia-chip-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;border:1px solid var(--mia-border);background:var(--mia-surface);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mia-text);transition:border-color 0.15s ease, background 0.15s ease}",
+      ".mia-chip-btn:hover{border-color:var(--mia-primary);background:var(--mia-bg)}",
       ".mia-chip-btn .mia-chip-emoji{font-size:14px}",
 
-      ".mia-active-chip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;padding:5px 6px 5px 13px;border-radius:99px;border:1px solid var(--mia-line);background:var(--mia-surface);font-size:11.5px;font-weight:600;color:var(--mia-ink)}",
-      ".mia-active-chip button{width:19px;height:19px;border-radius:50%;border:none;background:var(--mia-berry-light);color:var(--mia-berry-deep);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center}",
+      ".mia-active-chip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;padding:5px 6px 5px 13px;border-radius:99px;border:1px solid var(--mia-border);background:var(--mia-surface);font-size:11.5px;font-weight:600;color:var(--mia-text)}",
+      ".mia-active-chip button{width:19px;height:19px;border-radius:50%;border:none;background:var(--mia-bg);color:var(--mia-primary);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center}",
 
       /* ---------- Composer ---------- */
-      ".mia-composer{position:relative;z-index:1;flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 8px;background:var(--mia-surface);border-top:1px solid var(--mia-line)}",
+      ".mia-composer{padding:12px 16px;background:var(--mia-surface);border-top:1px solid var(--mia-border)}",
 
       /* ---------- Product Cards ---------- */
-      ".mia-product-card{margin:4px 0;border-radius:var(--mia-radius-sm);border:1px solid var(--mia-line);background:var(--mia-surface);overflow:hidden}",
-      ".mia-product-link{display:block;text-decoration:none;color:inherit;padding:12px 14px;transition:background .15s ease}",
-      ".mia-product-link:hover{background:var(--mia-berry-light)}",
+      ".mia-product-card{margin:4px 0;border-radius:var(--mia-radius-sm);border:1px solid var(--mia-border);background:var(--mia-surface);overflow:hidden}",
+      ".mia-product-link{display:block;text-decoration:none;color:inherit;padding:12px 14px;transition:background 0.15s ease}",
+      ".mia-product-link:hover{background:var(--mia-bg)}",
       ".mia-product-content{display:flex;align-items:center;gap:10px}",
       ".mia-product-icon{font-size:18px}",
-      ".mia-product-text{flex:1;font-weight:600;color:var(--mia-ink);font-size:13.5px}",
-      ".mia-product-arrow{color:var(--mia-berry);font-weight:700;font-size:16px}",
-      ".mia-link{color:var(--mia-berry-deep);text-decoration:underline;word-break:break-all}",
+      ".mia-product-text{flex:1;font-weight:600;color:var(--mia-text);font-size:13.5px}",
+      ".mia-product-arrow{color:var(--mia-primary);font-weight:700;font-size:16px}",
+      ".mia-link{color:var(--mia-primary);text-decoration:underline;word-break:break-all}",
       ".mia-input-row{display:flex;align-items:flex-end;gap:8px}",
-      ".mia-input-wrap{flex:1;display:flex;flex-direction:column;background:var(--mia-linen);border:1.5px solid var(--mia-line);border-radius:20px;padding:2px;transition:border-color .15s ease}",
-      ".mia-input-wrap:focus-within{border-color:var(--mia-berry)}",
-      ".mia-input{flex:1;max-height:120px;min-height:38px;resize:none;border:none;background:transparent;padding:9px 13px;font-size:13.5px;color:var(--mia-ink);outline:none;font-family:inherit;line-height:1.4}",
-      ".mia-input::placeholder{color:var(--mia-ink-soft)}",
+      ".mia-input-wrap{display:flex;align-items:flex-end;gap:8px;background:var(--mia-bg);border:1px solid var(--mia-border);border-radius:var(--mia-radius-md);padding:6px;transition:border-color 0.15s ease}",
+      ".mia-input-wrap:focus-within{border-color:var(--mia-primary);background:var(--mia-surface)}",
+      ".mia-input{flex:1;min-height:36px;max-height:120px;resize:none;border:none;background:transparent;padding:8px;font-size:14px;color:var(--mia-text);outline:none;line-height:1.4}",
+      ".mia-input::placeholder{color:var(--mia-text-soft)}",
       ".mia-input:disabled{opacity:.6}",
-      ".mia-btn{width:38px;height:38px;flex-shrink:0;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s ease,transform .15s ease,opacity .15s ease}",
-      ".mia-btn:disabled{cursor:not-allowed;opacity:.35}",
-      ".mia-mic{background:var(--mia-berry-light);color:var(--mia-berry-deep)}.mia-mic:hover:not(:disabled){background:#E9C6CD}.mia-mic.mia-on{background:var(--mia-berry);color:#fff}",
-      ".mia-send{background:var(--mia-berry);color:#fff}",
-      ".mia-send:hover:not(:disabled){transform:translateY(-1px);background:var(--mia-berry-deep)}",
-      ".mia-send:active:not(:disabled){transform:scale(.94)}",
-      ".mia-send.mia-stop{background:var(--mia-ink)}",
-      ".mia-spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:miaSpin .7s linear infinite}",
+      ".mia-btn{width:36px;height:36px;border-radius:var(--mia-radius-sm);border:none;display:flex;align-items:center;justify-content:center;transition:all 0.15s ease}",
+      ".mia-btn:disabled{opacity:0.5;cursor:not-allowed}",
+      ".mia-mic{background:transparent;color:var(--mia-text-soft)}.mia-mic:hover:not(:disabled){background:var(--mia-border)}.mia-mic.mia-on{color:#EF4444}",
+      ".mia-send{background:var(--mia-primary);color:var(--mia-surface)}",
+      ".mia-send:hover:not(:disabled){background:var(--mia-primary-hover)}",
+      ".mia-send.mia-stop{background:var(--mia-text)}",
+      ".mia-spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(15,23,42,0.25);border-top-color:var(--mia-primary);animation:miaSpin 0.7s linear infinite}",
       "@keyframes miaSpin{to{transform:rotate(360deg)}}",
-      ".mia-disclaimer-banner{padding:8px 14px;background:var(--mia-gold);color:#3A2E30;font-size:11.5px;font-weight:600;text-align:center;border-bottom:1px solid var(--mia-line)}" +
+      ".mia-disclaimer-banner{padding:8px 14px;background:var(--mia-bg);color:var(--mia-text-soft);font-size:11.5px;font-weight:600;text-align:center;border-bottom:1px solid var(--mia-border)}" +
        ".mia-meta-row{display:flex;align-items:center;justify-content:space-between;padding:0 3px}",
-      ".mia-counter{font-size:10.5px;color:var(--mia-ink-soft)}",
-      ".mia-counter.mia-counter-warn{color:var(--mia-berry-deep);font-weight:600}",
-      ".mia-note{font-size:10px;color:var(--mia-ink-soft)}",
+      ".mia-counter{font-size:10.5px;color:var(--mia-text-soft)}",
+      ".mia-counter.mia-counter-warn{color:#EF4444;font-weight:600}",
+      ".mia-note{font-size:10px;color:var(--mia-text-soft)}",
 
+      /* ---------- Mobile ---------- */
       "@media (max-width:480px){",
-      ".mia-wrap{bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + "}",
-      ".mia-bubble{margin:0 16px 16px 0}",
-      ".mia-panel{position:fixed;bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:none;transform-origin:bottom;transform:translateY(14px)}",
-      ".mia-panel.mia-open{transform:none}",
+      ".mia-wrap{bottom:0;" + (POSITION === "left" ? "left:0" : "right:0") + ";width:100%}",
+      ".mia-bubble{margin:0 16px 16px auto}",
+      ".mia-panel{position:fixed;bottom:0;left:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:none;transform:translateY(20px)}",
       "}",
-      /* Bubble hides only while the panel is open — state-driven, not
-         nested inside the mobile breakpoint, so it works at every width. */
-      ".mia-panel.mia-open ~ .mia-bubble{transform:scale(0);opacity:0;pointer-events:none}",
-
       "@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
     ].join("");
 
@@ -286,8 +272,8 @@ function escapeHtml(str) {
     );
   }
 
-  var PULSE_SVG =
-    '<svg class="mia-pulse" viewBox="0 0 60 20" aria-hidden="true"><path d="M0 10h12l4-7 6 14 4-9 3 5h8l3-6 3 3h17"/></svg>';
+  /* Replace the overly complex PULSE_SVG with this one-liner */
+  var PULSE_SVG = '<span class="mia-status-dot"></span>';
 
   var root = document.createElement("div");
   root.id = "mia-widget-root";
@@ -305,7 +291,7 @@ function escapeHtml(str) {
       "aria-haspopup": "dialog",
       "aria-expanded": "false",
     },
-    '<span class="mia-ring"></span><span class="mia-badge-dot"></span>' +
+    '<span class="mia-badge-dot"></span>' +
       avatarMarkup().replace('class="mia-avatar-fallback"', 'class="mia-bubble-fallback"').replace("<img ", '<img class="mia-bubble-inner" ')
   );
 
@@ -421,7 +407,7 @@ function escapeHtml(str) {
           avatarMarkup() +
           '</div><div class="mia-msg">' +
           (isStreamingLast && !msg.content.trim()
-            ? '<span class="mia-skeleton" role="status" aria-label="Mia is typing"><span class="mia-skeleton-line"></span><span class="mia-skeleton-line"></span><span class="mia-skeleton-line"></span></span>'
+            ? '<span class="mia-skeleton" role="status" aria-label="Mia is typing"><span class="mia-skeleton-dot"></span><span class="mia-skeleton-dot"></span><span class="mia-skeleton-dot"></span></span>'
             : '<span class="mia-msg-text">' + aiContent + "</span>") +
           "</div></div>";
 
@@ -651,7 +637,6 @@ function escapeHtml(str) {
     state.open = open;
     panel.classList.toggle("mia-open", open);
     bubble.setAttribute("aria-expanded", String(open));
-    wrap.setAttribute("data-pulsed", "");
     if (open) {
       wrap.removeAttribute("data-unread");
       lastFocused = document.activeElement;
