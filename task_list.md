@@ -16,22 +16,22 @@ verified from the attached `widget.js` code**.
 
 ### Parenting quick topics
 
--   [ ] Add **Infant Myths vs. Facts** as a quick-topic category.
--   [ ] Add **Basic Nutrition & Feeding** as a quick-topic category.
--   [ ] Add **Everyday Caretaking Tips** as a quick-topic category.
+-   [x] Add **Infant Myths vs. Facts** as a quick-topic category.
+-   [x] Add **Basic Nutrition & Feeding** as a quick-topic category.
+-   [x] Add **Everyday Caretaking Tips** as a quick-topic category.
 -   [ ] Keep **Products & Shopping** as a category.
 -   [ ] Keep **Orders, Returns & Store Help** as a combined/support
     category where appropriate.
 
 ### Parenting-focused onboarding
 
--   [ ] Update the default greeting so M.I.A. is positioned as a
+-   [x] Update the default greeting so M.I.A. is positioned as a
     **parenting + shopping assistant**, not only a store-support
     chatbot.
--   [ ] Update the input placeholder to mention parenting questions.
--   [ ] Update the widget's visible positioning/copy from "Product info
+-   [x] Update the input placeholder to mention parenting questions.
+-   [x] Update the widget's visible positioning/copy from "Product info
     & policies only" to the approved parenting-assistant scope.
--   [ ] Add a clear explanation that M.I.A. provides educational
+-   [x] Add a clear explanation that M.I.A. provides educational
     parenting guidance and is not a substitute for a pediatrician.
 
 ### Baby fact-checking
@@ -48,23 +48,23 @@ verified from the attached `widget.js` code**.
 
 ### Medical disclaimer
 
--   [ ] Replace the current generic disclaimer with the final approved
+-   [x] Replace the current generic disclaimer with the final approved
     **educational-guide / not-a-pediatrician** disclaimer.
--   [ ] Make the disclaimer persistent and clearly visible in the chat
+-   [x] Make the disclaimer persistent and clearly visible in the chat
     experience.
 
 ### Medical query handling
 
--   [ ] Detect symptom-related questions.
--   [ ] Detect diagnosis requests.
--   [ ] Detect treatment/medication requests.
--   [ ] Automatically decline or safely redirect unsupported medical
+-   [x] Detect symptom-related questions.
+-   [x] Detect diagnosis requests.
+-   [x] Detect treatment/medication requests.
+-   [x] Automatically decline or safely redirect unsupported medical
     queries.
--   [ ] Provide an appropriate medical-safety response instead of
+-   [x] Provide an appropriate medical-safety response instead of
     attempting to answer diagnosis/treatment questions.
--   [ ] Define and implement the exact boundary between allowed
+-   [x] Define and implement the exact boundary between allowed
     parenting education and disallowed medical advice.
--   [ ] Add handling for high-risk infant-health questions that should
+-   [x] Add handling for high-risk infant-health questions that should
     be redirected to professional care.
 
 > Note: The widget sends messages to `/api/mia/chat`, so some of this
@@ -312,10 +312,10 @@ disclaimer. fileciteturn1file0L59-L64
 
 # Recommended MVP Implementation Order
 
-1.  [ ] Parenting quick topics.
-2.  [ ] Parenting-focused greeting and UI copy.
-3.  [ ] Medical disclaimer and safety boundary.
-4.  [ ] Medical/symptom query refusal flow.
+1.  [x] Parenting quick topics.
+2.  [x] Parenting-focused greeting and UI copy.
+3.  [x] Medical disclaimer and safety boundary.
+4.  [x] Medical/symptom query refusal flow.
 5.  [ ] Parenting knowledge base / RAG integration.
 6.  [ ] Infant myth/fact-checking.
 7.  [ ] Nutrition and caretaking guidance.

@@ -1,4 +1,5 @@
 import { corsPreflight, withCors } from "@/lib/cors";
+import { detectMedicalQuery } from "@/lib/medical";
 import { moderateInput, MODERATION_REFUSAL } from "@/lib/moderation";
 import { generateResponse } from "@/lib/rag/pipeline";
 
@@ -41,11 +42,26 @@ export async function POST(req: Request) {
     );
   }
 
+  const medical = await detectMedicalQuery(message);
+  if (medical.flagged) {
+    return withCors(
+      Response.json(
+        {
+          refusal: medical.refusal,
+          flagged: true,
+          refusalType: "medical",
+          medical: { type: medical.type },
+        },
+        { status: 200 }
+      )
+    );
+  }
+
   const moderation = await moderateInput(message);
   if (moderation.flagged) {
     return withCors(
       Response.json(
-        { refusal: MODERATION_REFUSAL, flagged: true },
+        { refusal: MODERATION_REFUSAL, flagged: true, refusalType: "moderation" },
         { status: 200 }
       )
     );

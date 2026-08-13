@@ -145,6 +145,8 @@
       ".mia-msg{max-width:85%;padding:10px 14px;font-size:14px;line-height:1.5;border-radius:var(--mia-radius-md)}",
       ".mia-user .mia-msg{background:var(--mia-primary);color:var(--mia-surface);border-bottom-right-radius:4px}",
       ".mia-ai .mia-msg{background:var(--mia-surface);color:var(--mia-text);border:1px solid var(--mia-border);border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,0.02)}",
+      ".mia-ai .mia-msg.mia-refusal{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}",
+      ".mia-ai .mia-msg.mia-refusal.mia-refusal-emergency{background:#FEF2F2;border-color:#FECACA;color:#991B1B}",
       ".mia-ai .mia-avatar{width:28px;height:28px;margin-bottom:2px}",
       ".mia-skeleton{display:flex;gap:4px;padding:4px 0}",
       ".mia-skeleton-dot{width:6px;height:6px;border-radius:50%;background:var(--mia-border);animation:miaBounce 1.4s infinite ease-in-out both}",
@@ -179,7 +181,7 @@
       ".mia-active-chip button{width:19px;height:19px;border-radius:50%;border:none;background:var(--mia-bg);color:var(--mia-primary);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center}",
 
       /* ---------- Composer ---------- */
-      ".mia-composer{padding:12px 16px;background:var(--mia-surface);border-top:1px solid var(--mia-border)}",
+      ".mia-composer{display:flex;flex-direction:column;gap:12px;padding:12px 16px;background:var(--mia-surface);border-top:1px solid var(--mia-border)}",
 
       /* ---------- Product Cards ---------- */
       ".mia-product-card{margin:4px 0;border-radius:var(--mia-radius-sm);border:1px solid var(--mia-border);background:var(--mia-surface);overflow:hidden}",
@@ -193,7 +195,7 @@
       ".mia-input-row{display:flex;align-items:flex-end;gap:8px;width:100%}",
       ".mia-input-wrap{flex:1;display:flex;flex-direction:column;background:var(--mia-bg);border:1px solid var(--mia-border);border-radius:var(--mia-radius-md);padding:2px;transition:border-color 0.15s ease}",
       ".mia-input-wrap:focus-within{border-color:var(--mia-primary);background:var(--mia-surface)}",
-      ".mia-input{flex:1;min-height:36px;max-height:120px;resize:none;border:none;background:transparent;padding:8px 12px;font-size:14px;color:var(--mia-text);outline:none;line-height:1.4;overflow:hidden;scrollbar-width:none}",
+      ".mia-input{flex:1;min-height:36px;max-height:120px;resize:none;border:none;background:transparent;padding:8px 12px;font-size:14px;color:var(--mia-text);outline:none;line-height:1.4;overflow:hidden;scrollbar-width:none;white-space:nowrap;text-overflow:ellipsis}",
       ".mia-input::-webkit-scrollbar{display:none}",
       ".mia-input::placeholder{color:var(--mia-text-soft)}",
       ".mia-input:disabled{opacity:.6}",
@@ -205,7 +207,7 @@
       ".mia-send.mia-stop{background:var(--mia-text)}",
       ".mia-spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(15,23,42,0.25);border-top-color:var(--mia-primary);animation:miaSpin 0.7s linear infinite}",
       "@keyframes miaSpin{to{transform:rotate(360deg)}}",
-      ".mia-disclaimer-banner{padding:8px 14px;background:var(--mia-bg);color:var(--mia-text-soft);font-size:11.5px;font-weight:600;text-align:center;border-bottom:1px solid var(--mia-border)}" +
+      ".mia-disclaimer-banner{padding:8px 12px;background:var(--mia-bg);border-radius:var(--mia-radius-sm);font-size:12px;color:var(--mia-text-soft);text-align:center}" +
        ".mia-meta-row{display:flex;align-items:center;justify-content:space-between;padding:0 3px}",
       ".mia-counter{font-size:10.5px;color:var(--mia-text-soft)}",
       ".mia-counter.mia-counter-warn{color:#EF4444;font-weight:600}",
@@ -328,7 +330,7 @@ function escapeHtml(str) {
       '<button class="mia-btn mia-send" type="button" aria-label="Send message" disabled>' + ICON.send + "</button>",
       "</div>",
       '<div class="mia-disclaimer-banner" role="status" aria-live="polite">⚠️ Not medical advice — consult a pediatrician for health concerns.</div>' +
-       '<div class="mia-meta-row"><span class="mia-counter" hidden></span><span class="mia-note">For parenting guidance only — not medical advice.</span></div>',
+       '<div class="mia-meta-row"><span class="mia-counter" hidden></span></div>',
       "</div>",
     ].join("")
   );
@@ -406,16 +408,28 @@ function escapeHtml(str) {
         aiContent = parseMarkdown(aiContent);
         aiContent = renderProductCards(aiContent);
         var isStreamingLast = state.streaming && i === msgs.length - 1;
+        var isRefusal = !!msg.refusal;
+        var refusalIcon = isRefusal
+          ? msg.medicalType === "emergency"
+            ? "🚨 "
+            : msg.medicalType
+              ? "🩺 "
+              : "🛡️ "
+          : "";
         out +=
           '<div class="mia-row mia-ai"><div class="mia-avatar">' +
           avatarMarkup() +
-          '</div><div class="mia-msg">' +
+          '</div><div class="mia-msg' +
+          (isRefusal ? " mia-refusal" + (msg.medicalType === "emergency" ? " mia-refusal-emergency" : "") : "") +
+          '"' +
+          (isRefusal ? ' role="alert"' : "") +
+          ">" +
           (isStreamingLast && !msg.content.trim()
             ? '<span class="mia-skeleton" role="status" aria-label="Mia is typing"><span class="mia-skeleton-dot"></span><span class="mia-skeleton-dot"></span><span class="mia-skeleton-dot"></span></span>'
-            : '<span class="mia-msg-text">' + aiContent + "</span>") +
+            : '<span class="mia-msg-text">' + refusalIcon + aiContent + "</span>") +
           "</div></div>";
 
-        if (i === lastAiIndex && hasUserMsg && !state.streaming && !state.busy && !msg.rated) {
+        if (i === lastAiIndex && hasUserMsg && !state.streaming && !state.busy && !msg.rated && !msg.refusal) {
           out +=
             '<div class="mia-feedback" data-msg-index="' +
             i +
@@ -535,7 +549,18 @@ function escapeHtml(str) {
           return res.json().then(function (data) {
             var msg = (data && (data.refusal || data.error)) || null;
             if (msg) {
-              state.messages[state.messages.length - 1].content = msg;
+              var lastMsg = state.messages[state.messages.length - 1];
+              lastMsg.content = msg;
+              if (data && data.flagged) {
+                lastMsg.refusal = true;
+                if (
+                  data.refusalType === "medical" &&
+                  data.medical &&
+                  data.medical.type
+                ) {
+                  lastMsg.medicalType = data.medical.type;
+                }
+              }
             } else {
               state.messages.pop();
               state.lastError = "Something went wrong on our end.";
