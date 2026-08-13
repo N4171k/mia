@@ -1,0 +1,34 @@
+Implementation Plan – M.I.A. widget (frontend) vs. task_list.md
+#	Task‑list item (priority)	Current state in public/widget.js
+1	Parenting quick‑topic categories (Infant Myths vs Facts, Basic Nutrition & Feeding, Everyday Caretaking Tips)	Only four hard‑coded categories (Products, Orders & Shipping, Returns & Refunds, General Help) – line 59‑64.
+2	Parenting‑focused greeting & placeholder copy	Greeting defaults to store‑support text (line 40). Placeholder = “Ask Mia about products, orders, returns…” (line 334).
+3	Medical disclaimer – persistent & visible	One‑line note in composer footer: “Product info & policies only — not medical advice.” (line 340). Not persistent in chat area.
+4	Medical / symptom query refusal flow	No client‑side detection; all messages sent to /api/mia/chat.
+5	Parenting knowledge‑base / RAG integration	Not visible in widget – purely backend.
+6	Infant myth / fact‑checking flow	No dedicated flow.
+7	Nutrition & caretaking guidance	Covered once KB + fact‑check are live.
+8	Educational → product recommendation flow	Widget only turns detected product URLs into a generic “View Product” card (lines 267‑277). No contextual recommendation engine.
+9	Product‑recommendation analytics (click‑through)	No tracking.
+10	Feedback linked to response & metadata	Sends rating, current category, optional note (line 609‑613). No message‑id or timestamp.
+11	Support escalation / human handoff	Not implemented.
+12	Full accessibility & browser testing	Good baseline (focus trap, ARIA, reduced‑motion). Missing: voice‑input unavailable messaging, explicit status announcements for thinking/replying/error, WCAG contrast audit.
+13	Error & reliability hardening	Single generic error state (state.lastError). No differentiation (network, timeout, backend refusal, KB‑unavailable). No retry‑per‑type, no duplicate‑submit guard beyond busy.
+14	Localization & future enhancements	Only locale used for SpeechRecognition (line 42). All copy hard‑coded English.
+Execution Order (matches “Recommended MVP Implementation Order”)
+Sprint	Deliverables
+1	New quick‑topic categories, parenting greeting/placeholder, persistent medical disclaimer banner.
+2	Backend medical‑query detection & safe refusal API; front‑end refusal UI.
+3	KB / RAG integration, fact‑check response format, nutrition & caretaking answers.
+4	Structured product‑recommendation payload, rich product‑card UI, click analytics.
+5	Feedback payload enrichment (messageId, topic), backend storage & reporting hooks.
+6	Accessibility polish (voice‑input fallback messaging, live‑region announcements, contrast audit), error‑type differentiation & retry logic.
+7	i18n infrastructure, locale bundles, configurable quick‑topics via MIA_CONFIG.categories.
+8+	Human‑handoff escalation UI, advanced analytics dashboards, expanded order‑status features.
+Quick‑start Checklist for the Team
+1. Frontend repo – edit public/widget.js (categories, greeting, disclaimer banner, i18n map).  
+2. Backend API – /api/mia/chat to return new fields: refusal, factCheck, recommendations[], escalate, sources[].  
+3. Analytics endpoint – /api/mia/analytics/product-click.  
+4. Feedback endpoint – accept messageId, topic.  
+5. Tests – unit‑test category rendering, disclaimer visibility, error‑type UI, i18n switching.  
+6. CI – run npm run lint && npm run typecheck (per AGENTS.md) after each sprint.
+Result: Following this plan will close every unchecked item in task_list.md and bring the widget to the MVP definition of done.

@@ -37,7 +37,7 @@
 
   var HOST = "";
   var CONFIG = window.MIA_CONFIG || {};
-  var GREETING = CONFIG.greeting || "Hi! I'm Mia. I can help you find products, check orders, or answer questions about our store. What are you looking for today?";
+  var GREETING = CONFIG.greeting || "Hi! I'm Mia — your parenting companion. I can help with infant myths vs facts, nutrition & feeding guidance, and everyday caretaking tips. What's on your mind today?";
   var POSITION = CONFIG.position === "left" ? "left" : "right";
   var LOCALE = CONFIG.locale || "en-US";
   var MAX_LEN = CONFIG.maxLength || 1200;
@@ -57,10 +57,9 @@
   })();
 
   var CATEGORIES = CONFIG.categories || [
-    { id: "products", label: "Products", emoji: "🛍️" },
-    { id: "orders", label: "Orders & Shipping", emoji: "📦" },
-    { id: "returns", label: "Returns & Refunds", emoji: "↩️" },
-    { id: "general", label: "General Help", emoji: "💬" },
+    { id: "myths", label: "Infant Myths vs Facts", emoji: "🤫" },
+    { id: "nutrition", label: "Basic Nutrition & Feeding", emoji: "🥣" },
+    { id: "caretaking", label: "Everyday Caretaking Tips", emoji: "🛁" },
   ];
 
   var AVATAR_SRC = HOST + "/avatar.png";
@@ -215,7 +214,8 @@
       ".mia-send.mia-stop{background:var(--mia-ink)}",
       ".mia-spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:miaSpin .7s linear infinite}",
       "@keyframes miaSpin{to{transform:rotate(360deg)}}",
-      ".mia-meta-row{display:flex;align-items:center;justify-content:space-between;padding:0 3px}",
+      ".mia-disclaimer-banner{padding:8px 14px;background:var(--mia-gold);color:#3A2E30;font-size:11.5px;font-weight:600;text-align:center;border-bottom:1px solid var(--mia-line)}" +
+       ".mia-meta-row{display:flex;align-items:center;justify-content:space-between;padding:0 3px}",
       ".mia-counter{font-size:10.5px;color:var(--mia-ink-soft)}",
       ".mia-counter.mia-counter-warn{color:var(--mia-berry-deep);font-weight:600}",
       ".mia-note{font-size:10px;color:var(--mia-ink-soft)}",
@@ -331,13 +331,14 @@ function escapeHtml(str) {
       '<div class="mia-body" aria-live="polite"></div>',
       '<div class="mia-composer">',
       '<div class="mia-input-row">',
-      '<div class="mia-input-wrap"><textarea class="mia-input" rows="1" placeholder="Ask Mia about products, orders, returns…" maxlength="' +
+      '<div class="mia-input-wrap"><textarea class="mia-input" rows="1" placeholder="Ask about myths, nutrition, or caretaking…" maxlength="' +
         MAX_LEN +
         '"></textarea></div>',
       '<button class="mia-btn mia-mic" type="button" aria-label="Voice input" title="Voice input">' + ICON.mic + "</button>",
       '<button class="mia-btn mia-send" type="button" aria-label="Send message" disabled>' + ICON.send + "</button>",
       "</div>",
-      '<div class="mia-meta-row"><span class="mia-counter" hidden></span><span class="mia-note">Product info & policies only — not medical advice.</span></div>',
+      '<div class="mia-disclaimer-banner" role="status" aria-live="polite">⚠️ Not medical advice — consult a pediatrician for health concerns.</div>' +
+       '<div class="mia-meta-row"><span class="mia-counter" hidden></span><span class="mia-note">For parenting guidance only — not medical advice.</span></div>',
       "</div>",
     ].join("")
   );
@@ -499,7 +500,7 @@ function escapeHtml(str) {
 
     var placeholder = state.category
       ? "Ask about " + categoryById(state.category).label.toLowerCase() + "…"
-      : "Ask Mia about products, orders, returns…";
+      : "Ask about myths, nutrition, or caretaking…";
     if (inputEl.placeholder !== placeholder) inputEl.placeholder = placeholder;
   }
 
