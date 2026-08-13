@@ -190,8 +190,8 @@
       ".mia-product-text{flex:1;font-weight:600;color:var(--mia-text);font-size:13.5px}",
       ".mia-product-arrow{color:var(--mia-primary);font-weight:700;font-size:16px}",
       ".mia-link{color:var(--mia-primary);text-decoration:underline;word-break:break-all}",
-      ".mia-input-row{display:flex;align-items:flex-end;gap:8px}",
-      ".mia-input-wrap{display:flex;align-items:flex-end;gap:8px;background:var(--mia-bg);border:1px solid var(--mia-border);border-radius:var(--mia-radius-md);padding:6px;transition:border-color 0.15s ease}",
+      ".mia-input-row{display:flex;align-items:flex-end;gap:8px;width:100%}",
+      ".mia-input-wrap{flex:1;display:flex;flex-direction:column;background:var(--mia-bg);border:1px solid var(--mia-border);border-radius:var(--mia-radius-md);padding:2px;transition:border-color 0.15s ease}",
       ".mia-input-wrap:focus-within{border-color:var(--mia-primary);background:var(--mia-surface)}",
       ".mia-input{flex:1;min-height:36px;max-height:120px;resize:none;border:none;background:transparent;padding:8px;font-size:14px;color:var(--mia-text);outline:none;line-height:1.4}",
       ".mia-input::placeholder{color:var(--mia-text-soft)}",
@@ -216,6 +216,9 @@
       ".mia-bubble{margin:0 16px 16px auto}",
       ".mia-panel{position:fixed;bottom:0;left:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:none;transform:translateY(20px)}",
       "}",
+      /* Bubble hides while the panel is open — state-driven, not nested
+         inside the mobile breakpoint, so it works at every width. */
+      ".mia-panel.mia-open ~ .mia-bubble{transform:scale(0);opacity:0;pointer-events:none}",
       "@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
     ].join("");
 
